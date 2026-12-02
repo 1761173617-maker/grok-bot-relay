@@ -1,7 +1,7 @@
 {
   "name": "grok-bot",
-  "version": "0.2.9",
-  "description": "Ask a Grok Bot from Codex. The bot works on its own cloud computer, and the reply comes back as chat text.",
+  "version": "0.3.1",
+  "description": "Ask a Grok Bot from Codex, browse bot list and enter interactive bot sessions.",
   "author": {
     "name": "Lniosy",
     "url": "https://github.com/Lniosy/dsh-tool-grok-bot"
@@ -9,22 +9,22 @@
   "homepage": "https://github.com/Lniosy/dsh-tool-grok-bot",
   "repository": "https://github.com/Lniosy/dsh-tool-grok-bot",
   "license": "MIT",
-  "keywords": ["grok", "grok-bot", "bot", "memory"],
+  "keywords": ["grok", "grok-bot", "bot", "memory", "mcp-apps"],
   "skills": "./skills/",
-  "mcpServers": "./.mcp.json",
+  "mcpServers": "./.codex-plugin/mcp.json",
   "interface": {
     "displayName": "接通 Grok Bot",
-    "shortDescription": "在对话里问 Grok Bot，并管理它的云端记忆",
-    "longDescription": "把一句话发给账号里的 Grok Bot。Bot 在自己的云端电脑上干活，结果文件留在那边。插件只把聊天回复拿回来，登录从本机已经打开的 Grok Bot 读取。",
+    "shortDescription": "展示 Grok Bot 列表、进入 Bot 会话并管理云端记忆",
+    "longDescription": "把一句话发给账号里的 Grok Bot，在会话面板浏览全部 Bot 列表、查看对话历史并发送任务。Bot 在自己的云端电脑上干活，登录从本机已经打开的 Grok Bot 读取。",
     "developerName": "Lniosy",
     "category": "Productivity",
-    "capabilities": ["Read", "Write"],
+    "capabilities": ["Interactive", "Read", "Write"],
     "websiteURL": "https://github.com/Lniosy/dsh-tool-grok-bot",
     "logo": "./icon.png",
     "defaultPrompt": [
-      "看看我有哪些 Grok Bot",
-      "问一个 Grok Bot 现在的任务进度",
-      "回忆这个 Bot 记过的事实"
+      "看看我有哪些 Grok Bot 并打开会话面板",
+      "读取指定 Grok Bot 的最近会话并接着问",
+      "向一个 Grok Bot 发送任务并等待回复"
     ],
     "brandColor": "#111111"
   }

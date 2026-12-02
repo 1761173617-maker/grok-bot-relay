@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Connect Grok Bot",
-    "description": "Ask a Grok Bot from chat, and manage its cloud memory."
+    "description": "Browse Grok Bot lists, enter bot sessions, send tasks, and manage cloud memory across DeepSeek Harness, Claude Code, Codex, ZCode, Cursor, and any MCP/CLI agent."
   }
 }

@@ -1,0 +1,1937 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Grok Bot</title>
+  <script>/*__GROK_BOT_BOOT__*/</script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: var(--color-background-primary, light-dark(#ffffff, #141416));
+      --panel: var(--color-background-secondary, light-dark(#f7f7f9, #1b1b1f));
+      --surface: var(--color-background-tertiary, light-dark(#efeff2, #25252b));
+      --card: var(--color-background-primary, light-dark(#ffffff, #1f2025));
+      --hover: var(--color-background-ghost, light-dark(#e9eaef, #2b2c33));
+      --fg: var(--color-text-primary, light-dark(#18181b, #f4f4f5));
+      --muted: var(--color-text-secondary, light-dark(#52525b, #a1a1aa));
+      --subtle: var(--color-text-tertiary, light-dark(#71717a, #71717a));
+      --border: var(--color-border-primary, light-dark(rgba(0, 0, 0, 0.09), rgba(255, 255, 255, 0.1)));
+      --border-strong: var(--color-border-secondary, light-dark(rgba(0, 0, 0, 0.18), rgba(255, 255, 255, 0.18)));
+      --accent: var(--color-accent-primary, light-dark(#2563eb, #3b82f6));
+      --accent-fg: #ffffff;
+      --accent-soft: light-dark(rgba(37, 99, 235, 0.1), rgba(59, 130, 246, 0.18));
+      --success: var(--color-text-success, light-dark(#15803d, #4ade80));
+      --success-soft: light-dark(rgba(21, 128, 61, 0.1), rgba(74, 222, 128, 0.14));
+      --warning: var(--color-text-warning, light-dark(#b45309, #fbbf24));
+      --warning-soft: light-dark(rgba(180, 83, 9, 0.1), rgba(251, 191, 36, 0.14));
+      --danger: var(--color-text-danger, light-dark(#dc2626, #f87171));
+      --user-bubble: light-dark(#2563eb, #2563eb);
+      --user-fg: #ffffff;
+      --bot-bubble: light-dark(#f3f4f6, #23242b);
+      --radius-sm: var(--border-radius-sm, 6px);
+      --radius-md: var(--border-radius-md, 10px);
+      --radius-lg: var(--border-radius-lg, 14px);
+      --font-sans: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif);
+      --font-mono: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+    }
+
+    :root.dark { color-scheme: dark; }
+    :root.light { color-scheme: light; }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--fg);
+      font: 13.5px/1.5 var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+
+    .shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      background: var(--bg);
+      container: gb / inline-size;
+      overflow: hidden;
+    }
+
+    /* 顶部全局导航栏 */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel);
+      flex: none;
+      min-height: 44px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--fg);
+      color: var(--bg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+    }
+
+    .brand-title {
+      font-weight: 600;
+      font-size: 13.5px;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--subtle);
+      flex: none;
+    }
+    .status-dot.ok { background: var(--success); }
+    .status-dot.err { background: var(--danger); }
+
+    .nav-seg {
+      display: inline-flex;
+      gap: 2px;
+      padding: 2px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+    }
+
+    .nav-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .nav-btn.active {
+      background: var(--card);
+      color: var(--fg);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .nav-pill {
+      font-size: 10.5px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--muted);
+      flex: none;
+    }
+
+    .workspace-bots {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .sidebar {
+      width: 272px;
+      flex: 0 0 272px;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border);
+      background: var(--panel);
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .side-controls {
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .side-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 28px;
+      min-width: 28px;
+      padding: 0 9px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--card);
+      color: var(--fg);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .icon-btn:hover { background: var(--hover); border-color: var(--border-strong); }
+    .icon-btn:disabled { opacity: 0.5; cursor: default; }
+    .icon-btn.primary { background: var(--accent); color: var(--accent-fg); border-color: transparent; font-weight: 500; }
+    .icon-btn.primary:hover { opacity: 0.92; }
+
+    .search-input {
+      width: 100%;
+      height: 30px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--card);
+      outline: none;
+      font-size: 12.5px;
+    }
+    .search-input:focus { border-color: var(--accent); }
+
+    .filter-tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--surface);
+      padding: 2px;
+      border-radius: var(--radius-sm);
+    }
+
+    .filter-tab {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 4px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    .filter-tab.active {
+      background: var(--card);
+      color: var(--fg);
+      font-weight: 500;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .bot-list {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .bot-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      padding: 9px 10px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      background: transparent;
+    }
+    .bot-item:hover { background: var(--hover); }
+    .bot-item.active { background: var(--accent-soft); border-color: var(--accent); }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 13px;
+      color: #ffffff;
+      flex: none;
+      background: #3b82f6;
+    }
+
+    .bot-meta { flex: 1; min-width: 0; }
+    .bot-title-row { display: flex; align-items: center; gap: 6px; }
+    .bot-name {
+      font-weight: 600;
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badge {
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      flex: none;
+      white-space: nowrap;
+    }
+    .badge.team { color: var(--accent); border-color: var(--accent-soft); background: var(--accent-soft); }
+    .badge.ok { color: var(--success); border-color: var(--success-soft); background: var(--success-soft); }
+    .badge.warn { color: var(--warning); border-color: var(--warning-soft); background: var(--warning-soft); }
+
+    .bot-desc {
+      margin-top: 2px;
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .side-footer {
+      padding: 8px 12px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .main {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    .chat-section,
+    .chat-pane {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .chat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel);
+      min-height: 52px;
+    }
+
+    .chat-header-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .back-btn { display: none; }
+    .chat-title-wrap { min-width: 0; }
+    .chat-title { font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .chat-title-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chat-subtitle { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chat-header-actions { display: flex; align-items: center; gap: 6px; flex: none; }
+
+    .seg { display: inline-flex; background: var(--surface); padding: 2px; border-radius: var(--radius-sm); gap: 2px; }
+    .seg-btn { border: 0; background: transparent; color: var(--muted); font-size: 12px; padding: 4px 9px; border-radius: 4px; }
+    .seg-btn.active { background: var(--card); color: var(--fg); font-weight: 500; }
+
+    .messages {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .msg-row { display: flex; flex-direction: column; max-width: 88%; gap: 4px; }
+    .msg-row.user { align-self: flex-end; align-items: flex-end; }
+    .msg-row.bot { align-self: flex-start; align-items: flex-start; }
+    .msg-meta { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--subtle); padding: 0 2px; }
+    .bubble { padding: 9px 13px; border-radius: var(--radius-lg); word-break: break-word; overflow-wrap: anywhere; line-height: 1.55; }
+    .msg-row.user .bubble { background: var(--user-bubble); color: var(--user-fg); border-bottom-right-radius: 4px; }
+    .msg-row.bot .bubble { background: var(--bot-bubble); color: var(--fg); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+    .msg-row.progress .bubble { opacity: 0.72; font-style: italic; }
+    .bubble p { margin: 0 0 6px; }
+    .bubble p:last-child { margin-bottom: 0; }
+    .bubble ul { margin: 4px 0 6px 18px; padding: 0; }
+    .bubble code.inline-code { font-family: var(--font-mono); font-size: 12px; padding: 1px 5px; border-radius: 4px; background: rgba(127, 127, 127, 0.16); }
+
+    .code-block { margin: 6px 0; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; background: light-dark(#f8fafc, #0f1115); color: light-dark(#0f172a, #e2e8f0); }
+    .code-bar { display: flex; align-items: center; justify-content: space-between; padding: 4px 8px; font-size: 11px; color: var(--muted); border-bottom: 1px solid var(--border); background: rgba(127, 127, 127, 0.08); }
+    .code-copy { border: 0; background: transparent; color: inherit; font-size: 11px; padding: 1px 6px; border-radius: 4px; }
+    .code-copy:hover { background: var(--hover); }
+    .code-block pre { margin: 0; padding: 8px 10px; overflow-x: auto; font-family: var(--font-mono); font-size: 12px; line-height: 1.45; }
+    .bubble a { color: inherit; text-decoration: underline; }
+
+    .msg-actions { display: flex; gap: 6px; margin-top: 2px; }
+    .mini-btn { border: 1px solid var(--border); background: transparent; color: var(--muted); font-size: 11px; padding: 2px 7px; border-radius: 999px; }
+    .mini-btn:hover { background: var(--hover); color: var(--fg); }
+
+    .wait-banner {
+      margin: 0 14px 8px;
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .composer {
+      border-top: 1px solid var(--border);
+      padding: 10px 14px 12px;
+      background: var(--panel);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .composer-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
+    .composer-hint { color: var(--subtle); font-size: 11px; white-space: nowrap; }
+    .mode-pills { display: inline-flex; gap: 4px; }
+    .mode-pill { border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 11.5px; padding: 3px 9px; border-radius: 999px; }
+    .mode-pill.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 500; }
+    .composer-row { display: flex; align-items: flex-end; gap: 8px; }
+    .composer-input { flex: 1; min-height: 40px; max-height: 140px; resize: vertical; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--card); outline: none; line-height: 1.45; }
+    .composer-input:focus { border-color: var(--accent); }
+    .send-btn { height: 38px; padding: 0 14px; border: 0; border-radius: var(--radius-md); background: var(--accent); color: var(--accent-fg); font-weight: 500; flex: none; }
+    .send-btn:disabled { opacity: 0.48; cursor: default; }
+
+    .memory-view { flex: 1; min-height: 0; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .card { border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--panel); padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .card-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .mem-item { border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--card); padding: 9px 10px; display: flex; flex-direction: column; gap: 6px; }
+    .mem-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--muted); }
+    .mem-text { font-size: 13px; white-space: pre-wrap; word-break: break-word; }
+
+    /* ---- Agent 接入管理面板 ---- */
+    .agents-workspace {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: var(--bg);
+    }
+
+    .agents-summary {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .stat-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--panel);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .stat-label { font-size: 11.5px; color: var(--muted); }
+    .stat-val { font-size: 18px; font-weight: 600; }
+
+    .agents-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--panel);
+    }
+
+    .toolbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .toggle-check { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); cursor: pointer; }
+
+    .agents-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+      gap: 12px;
+    }
+
+    .agent-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--panel);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .agent-card.connected { border-color: var(--accent); }
+    .agent-card.dim { opacity: 0.72; }
+
+    .agent-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .agent-title-col { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+    .agent-name-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .agent-name { font-weight: 600; font-size: 14px; }
+    .agent-badges { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+
+    .agent-info { font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 3px; }
+    .agent-path { font-family: var(--font-mono); font-size: 11px; color: var(--subtle); word-break: break-all; }
+
+    .linked-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+    .hint-box {
+      margin-top: 2px;
+      padding: 7px 9px;
+      border-radius: var(--radius-sm);
+      border: 1px dashed var(--border-strong);
+      background: var(--card);
+      font-size: 11.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .hint-code { font-family: var(--font-mono); font-size: 11px; white-space: pre-wrap; word-break: break-all; color: var(--muted); }
+
+    /* Toggle Switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 42px;
+      height: 24px;
+      flex: none;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      transition: background 0.15s ease, border-color 0.15s ease;
+      cursor: pointer;
+    }
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 2px;
+      top: 2px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      transition: transform 0.15s ease;
+    }
+    .switch input:checked + .slider {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .switch input:checked + .slider::before {
+      transform: translateX(18px);
+    }
+    .switch input:disabled + .slider {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .empty-state { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; color: var(--muted); gap: 8px; }
+    .error-banner { margin: 10px 14px 0; padding: 9px 12px; border-radius: var(--radius-md); border: 1px solid var(--danger); color: var(--danger); background: light-dark(rgba(220, 38, 38, 0.06), rgba(248, 113, 113, 0.1)); font-size: 12.5px; }
+    .info-banner { padding: 9px 12px; border-radius: var(--radius-md); border: 1px solid var(--accent); color: var(--fg); background: var(--accent-soft); font-size: 12.5px; }
+    .toast { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); padding: 7px 12px; border-radius: 999px; background: var(--fg); color: var(--bg); font-size: 12px; z-index: 40; pointer-events: none; max-width: 90vw; text-align: center; }
+
+    @container gb (max-width: 679px) {
+      .topbar { padding: 8px 10px; gap: 6px; }
+      .sidebar { width: 100%; flex: 1 1 100%; border-right: 0; }
+      .workspace-bots[data-view="chat"] .sidebar { display: none; }
+      .workspace-bots[data-view="list"] .main { display: none; }
+      .back-btn { display: inline-flex; }
+      .chat-header { flex-wrap: wrap; padding: 8px 10px; gap: 6px; min-height: 0; }
+      .chat-header-left { flex: 1 1 180px; min-width: 0; }
+      .chat-header-actions { margin-left: auto; }
+      .composer { padding: 8px 10px 10px; }
+      .agents-workspace { padding: 12px; gap: 10px; }
+      .agents-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stat-val { font-size: 15px; }
+      .agents-grid { grid-template-columns: 1fr; }
+      .topbar-right { display: none; }
+    }
+
+    @container gb (max-width: 520px) {
+      .chat-subtitle { display: none; }
+      .composer-hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="shell" class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="4" y="6" width="16" height="12" rx="4"></rect>
+            <circle cx="9.5" cy="12" r="1.4" fill="currentColor" stroke="none"></circle>
+            <circle cx="14.5" cy="12" r="1.4" fill="currentColor" stroke="none"></circle>
+            <path d="M12 3v3"></path>
+          </svg>
+        </span>
+        <span class="brand-title">Grok Bot</span>
+        <span id="statusDot" class="status-dot" title="登录状态"></span>
+      </div>
+
+      <div id="topNavSeg" class="nav-seg" role="tablist">
+        <button class="nav-btn active" type="button" data-workspace="bots">Bot 会话</button>
+        <button class="nav-btn" type="button" data-workspace="agents">
+          <span>接入管理</span>
+          <span id="agentsNavPill" class="nav-pill" hidden>0/0</span>
+        </button>
+      </div>
+
+      <div class="topbar-right">
+        <span id="transportBadge">MCP</span>
+      </div>
+    </header>
+
+    <div id="botsWorkspace" class="workspace-bots" data-view="list">
+      <aside class="sidebar">
+        <div class="side-controls">
+          <div class="side-row">
+            <input id="searchInput" class="search-input" type="search" placeholder="搜索 Bot 名称或简介…" />
+            <button id="refreshBotsBtn" class="icon-btn" type="button" title="刷新 Bot 列表">刷新</button>
+          </div>
+          <div class="filter-tabs" role="tablist">
+            <button class="filter-tab active" type="button" data-filter="all">全部</button>
+            <button class="filter-tab" type="button" data-filter="bot">Bot</button>
+            <button class="filter-tab" type="button" data-filter="team">团队</button>
+          </div>
+        </div>
+        <div id="botList" class="bot-list"></div>
+        <div class="side-footer">
+          <span id="statusText">准备连接…</span>
+        </div>
+      </aside>
+
+      <main class="main">
+        <div id="globalError" class="error-banner" hidden></div>
+        <div id="emptyMain" class="empty-state">
+          <strong>选择一个 Grok Bot 开始对话</strong>
+          <span>点击左侧列表里的 Bot 或团队房间，即可查看历史消息、发送消息或操作云端记忆。</span>
+        </div>
+
+        <section id="chatSection" class="chat-section" hidden>
+          <header class="chat-header">
+            <div class="chat-header-left">
+              <button id="backBtn" class="icon-btn back-btn" type="button">← 列表</button>
+              <div id="chatAvatar" class="avatar">G</div>
+              <div class="chat-title-wrap">
+                <div class="chat-title">
+                  <span id="chatName" class="chat-title-name"></span>
+                  <span id="chatKindBadge" class="badge"></span>
+                </div>
+                <div id="chatDesc" class="chat-subtitle"></div>
+              </div>
+            </div>
+            <div class="chat-header-actions">
+              <div id="tabSeg" class="seg">
+                <button class="seg-btn active" type="button" data-tab="chat">对话</button>
+                <button id="memoryTabBtn" class="seg-btn" type="button" data-tab="memory">记忆</button>
+              </div>
+              <button id="copyIdBtn" class="icon-btn" type="button" title="复制 Bot ID">ID</button>
+              <button id="refreshChatBtn" class="icon-btn" type="button" title="刷新当前会话">刷新</button>
+            </div>
+          </header>
+
+          <div id="chatPane" class="chat-pane">
+            <div id="messagesList" class="messages"></div>
+            <div id="waitBanner" class="wait-banner" hidden>
+              <span id="waitBannerText">后台等待回复中…</span>
+              <button id="checkWaitBtn" class="icon-btn" type="button">立即刷新</button>
+            </div>
+            <div class="composer">
+              <div class="composer-top">
+                <div class="mode-pills">
+                  <button class="mode-pill active" type="button" data-mode="ask">聊天消息</button>
+                  <button class="mode-pill" type="button" data-mode="computer">云端电脑任务</button>
+                </div>
+                <span class="composer-hint">Enter 发送 · Shift+Enter 换行</span>
+              </div>
+              <div class="composer-row">
+                <textarea id="composerInput" class="composer-input" rows="2" placeholder="向 Grok Bot 发一句话…"></textarea>
+                <button id="sendBtn" class="send-btn" type="button">发送</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="memoryPane" class="memory-view" hidden>
+            <div class="card">
+              <div class="card-row" style="justify-content:space-between;">
+                <strong>云端记忆</strong>
+                <button id="memLoadBtn" class="icon-btn" type="button">导出记忆</button>
+              </div>
+              <div class="card-row">
+                <input id="memRecallInput" class="search-input" style="flex:1;min-width:160px;" placeholder="按一句话回忆相关事实…" />
+                <button id="memRecallBtn" class="icon-btn" type="button">回忆</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <strong>写入新记忆</strong>
+              <textarea id="memWriteText" class="composer-input" rows="2" placeholder="输入要记住的事实或指令原文…"></textarea>
+              <div class="card-row">
+                <select id="memScopeSelect" class="icon-btn">
+                  <option value="user">账号共用 (user)</option>
+                  <option value="agent">仅此 Bot (agent)</option>
+                </select>
+                <select id="memTierSelect" class="icon-btn">
+                  <option value="log">普通事实 (log)</option>
+                  <option value="profile">指令 (profile)</option>
+                </select>
+                <button id="memWriteBtn" class="icon-btn" type="button" style="margin-left:auto;">写入</button>
+              </div>
+            </div>
+
+            <div id="memoryList" style="display:flex;flex-direction:column;gap:8px;"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <section id="agentsWorkspace" class="agents-workspace" hidden>
+      <div id="agentsSummary" class="agents-summary"></div>
+      <div id="agentsNotice" class="info-banner" hidden></div>
+      <div class="agents-toolbar">
+        <div class="toolbar-actions">
+          <button id="rescanAgentsBtn" class="icon-btn" type="button">重新扫描</button>
+          <button id="enableAllAgentsBtn" class="icon-btn primary" type="button">一键全部接入</button>
+          <button id="disableAllAgentsBtn" class="icon-btn" type="button">全部断开</button>
+        </div>
+        <label class="toggle-check">
+          <input id="showAllAgentsChk" type="checkbox" />
+          <span>显示未安装工具</span>
+        </label>
+      </div>
+      <div id="agentsGrid" class="agents-grid"></div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const state = {
+        mode: "mcp",
+        httpBase: "",
+        workspace: "bots",
+        bots: [],
+        filter: "all",
+        query: "",
+        selectedBotId: "",
+        view: "list",
+        tab: "chat",
+        sendMode: "ask",
+        messagesByBot: new Map(),
+        optimisticByBot: new Map(),
+        activeWait: null,
+        memories: [],
+        memoryNote: "",
+        authOk: null,
+        authSource: "",
+        agentsScan: null,
+        agentsShowAll: false,
+        agentsBusy: false,
+      };
+
+      const el = {
+        topNavSeg: document.getElementById("topNavSeg"),
+        agentsNavPill: document.getElementById("agentsNavPill"),
+        botsWorkspace: document.getElementById("botsWorkspace"),
+        agentsWorkspace: document.getElementById("agentsWorkspace"),
+        statusDot: document.getElementById("statusDot"),
+        statusText: document.getElementById("statusText"),
+        transportBadge: document.getElementById("transportBadge"),
+        refreshBotsBtn: document.getElementById("refreshBotsBtn"),
+        searchInput: document.getElementById("searchInput"),
+        botList: document.getElementById("botList"),
+        globalError: document.getElementById("globalError"),
+        emptyMain: document.getElementById("emptyMain"),
+        chatSection: document.getElementById("chatSection"),
+        backBtn: document.getElementById("backBtn"),
+        chatAvatar: document.getElementById("chatAvatar"),
+        chatName: document.getElementById("chatName"),
+        chatKindBadge: document.getElementById("chatKindBadge"),
+        chatDesc: document.getElementById("chatDesc"),
+        copyIdBtn: document.getElementById("copyIdBtn"),
+        refreshChatBtn: document.getElementById("refreshChatBtn"),
+        memoryTabBtn: document.getElementById("memoryTabBtn"),
+        chatPane: document.getElementById("chatPane"),
+        memoryPane: document.getElementById("memoryPane"),
+        messagesList: document.getElementById("messagesList"),
+        waitBanner: document.getElementById("waitBanner"),
+        waitBannerText: document.getElementById("waitBannerText"),
+        checkWaitBtn: document.getElementById("checkWaitBtn"),
+        composerInput: document.getElementById("composerInput"),
+        sendBtn: document.getElementById("sendBtn"),
+        memLoadBtn: document.getElementById("memLoadBtn"),
+        memRecallInput: document.getElementById("memRecallInput"),
+        memRecallBtn: document.getElementById("memRecallBtn"),
+        memWriteText: document.getElementById("memWriteText"),
+        memScopeSelect: document.getElementById("memScopeSelect"),
+        memTierSelect: document.getElementById("memTierSelect"),
+        memWriteBtn: document.getElementById("memWriteBtn"),
+        memoryList: document.getElementById("memoryList"),
+        agentsSummary: document.getElementById("agentsSummary"),
+        agentsNotice: document.getElementById("agentsNotice"),
+        rescanAgentsBtn: document.getElementById("rescanAgentsBtn"),
+        enableAllAgentsBtn: document.getElementById("enableAllAgentsBtn"),
+        disableAllAgentsBtn: document.getElementById("disableAllAgentsBtn"),
+        showAllAgentsChk: document.getElementById("showAllAgentsChk"),
+        agentsGrid: document.getElementById("agentsGrid"),
+        toast: document.getElementById("toast"),
+      };
+
+      let toastTimer = 0;
+      function showToast(text) {
+        el.toast.textContent = text;
+        el.toast.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { el.toast.hidden = true; }, 2600);
+      }
+
+      function showError(msg) {
+        if (!msg) {
+          el.globalError.hidden = true;
+          el.globalError.textContent = "";
+          return;
+        }
+        el.globalError.hidden = false;
+        el.globalError.textContent = msg;
+      }
+
+      function escHtml(value) {
+        return String(value || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function safeUrl(raw) {
+        try {
+          const parsed = new URL(raw);
+          if (parsed.protocol === "http:" || parsed.protocol === "https:") return parsed.href;
+        } catch {}
+        return "";
+      }
+
+      function renderInlineMarkdown(escapedLine) {
+        let out = escapedLine.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
+        out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+        out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, label, url) => {
+          const checked = safeUrl(url.replace(/&amp;/g, "&"));
+          return checked
+            ? `<a href="${escHtml(checked)}" data-ext-link="${escHtml(checked)}" rel="noopener noreferrer">${label}</a>`
+            : label;
+        });
+        return out;
+      }
+
+      function renderMarkdownSafe(text) {
+        const src = String(text || "").replace(/\r\n/g, "\n");
+        const parts = src.split(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g);
+        const chunks = [];
+        for (let i = 0; i < parts.length; i += 3) {
+          const plain = parts[i] || "";
+          if (plain) {
+            const blocks = plain.split(/\n{2,}/);
+            for (const block of blocks) {
+              const lines = block.split("\n");
+              if (lines.every((l) => /^\s*[-*]\s+/.test(l))) {
+                const items = lines.map((l) => `<li>${renderInlineMarkdown(escHtml(l.replace(/^\s*[-*]\s+/, "")))}</li>`).join("");
+                chunks.push(`<ul>${items}</ul>`);
+              } else {
+                const body = lines.map((l) => renderInlineMarkdown(escHtml(l))).join("<br>");
+                chunks.push(`<p>${body}</p>`);
+              }
+            }
+          }
+          if (i + 2 < parts.length) {
+            const lang = escHtml(parts[i + 1] || "code");
+            const code = parts[i + 2] || "";
+            chunks.push(
+              `<div class="code-block"><div class="code-bar"><span>${lang}</span><button type="button" class="code-copy" data-copy-code="1">复制</button></div><pre><code>${escHtml(code)}</code></pre></div>`
+            );
+          }
+        }
+        return chunks.join("") || "<p></p>";
+      }
+
+      function avatarColor(bot) {
+        const palette = ["#2563eb", "#7c3aed", "#059669", "#d97706", "#db2777", "#0891b2"];
+        if (bot?.avatarColor && /^#[0-9a-fA-F]{3,8}$/.test(bot.avatarColor)) return bot.avatarColor;
+        const seed = String(bot?.name || bot?.id || "G");
+        let hash = 0;
+        for (let i = 0; i < seed.length; i++) hash = ((hash << 5) - hash + seed.charCodeAt(i)) | 0;
+        return palette[Math.abs(hash) % palette.length];
+      }
+
+      function formatTime(ms) {
+        if (!ms) return "";
+        try {
+          const d = new Date(Number(ms));
+          return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        } catch {
+          return "";
+        }
+      }
+
+      // ---- 宿主通信桥 ----
+      let rpcSeq = 1;
+      const pendingRpc = new Map();
+      let mcpInitialized = false;
+
+      function applyHostContext(ctx) {
+        if (!ctx || typeof ctx !== "object") return;
+        if (ctx.theme === "dark" || ctx.theme === "light") {
+          document.documentElement.classList.toggle("dark", ctx.theme === "dark");
+          document.documentElement.classList.toggle("light", ctx.theme === "light");
+          document.documentElement.style.colorScheme = ctx.theme;
+        }
+        const vars = ctx.styles && ctx.styles.variables;
+        if (vars && typeof vars === "object") {
+          const root = document.documentElement.style;
+          for (const [k, v] of Object.entries(vars)) {
+            if (typeof k === "string" && k.startsWith("--") && typeof v === "string") {
+              root.setProperty(k, v);
+            }
+          }
+        }
+      }
+
+      function postToHost(payload) {
+        window.parent.postMessage(payload, "*");
+      }
+
+      function mcpRequest(method, params) {
+        const id = rpcSeq++;
+        return new Promise((resolve, reject) => {
+          const timer = setTimeout(() => {
+            pendingRpc.delete(id);
+            reject(new Error(`宿主请求超时 (${method})`));
+          }, 45000);
+          pendingRpc.set(id, { resolve, reject, timer });
+          postToHost({ jsonrpc: "2.0", id, method, params });
+        });
+      }
+
+      function mcpNotify(method, params) {
+        postToHost({ jsonrpc: "2.0", method, params: params || {} });
+      }
+
+      async function callTool(tool, args) {
+        if (state.mode === "http") {
+          const res = await fetch(`${state.httpBase}/rpc`, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ tool, args: args || {} }),
+          });
+          const data = await res.json();
+          if (!res.ok || data?.ok === false) {
+            throw new Error(data?.error || data?.message || `HTTP ${res.status}`);
+          }
+          return data?.result ?? data;
+        }
+        if (!mcpInitialized) await initMcpHost();
+        const res = await mcpRequest("tools/call", { name: tool, arguments: args || {} });
+        if (res?.isError) {
+          const errText = res?.content?.map((c) => c.text).filter(Boolean).join("\n") || "工具调用失败";
+          throw new Error(errText);
+        }
+        if (res?.structuredContent && typeof res.structuredContent === "object") {
+          return res.structuredContent;
+        }
+        const text = res?.content?.find((c) => c.type === "text")?.text || "{}";
+        return JSON.parse(text);
+      }
+
+      async function openExternal(url) {
+        const safe = safeUrl(url);
+        if (!safe) return;
+        if (state.mode === "mcp" && mcpInitialized) {
+          try {
+            await mcpRequest("ui/open-link", { url: safe });
+            return;
+          } catch {}
+        }
+        window.open(safe, "_blank", "noopener,noreferrer");
+      }
+
+      async function sendToAgentChat(text) {
+        if (state.mode === "mcp" && mcpInitialized) {
+          await mcpRequest("ui/message", {
+            role: "user",
+            content: [{ type: "text", text }],
+          });
+          showToast("已发送到当前 Agent 对话");
+          return;
+        }
+        await navigator.clipboard?.writeText(text);
+        showToast("已复制引用内容");
+      }
+
+      async function syncModelContext(bot) {
+        if (state.mode !== "mcp" || !mcpInitialized || !bot) return;
+        try {
+          await mcpRequest("ui/update-model-context", {
+            content: [{
+              type: "text",
+              text: `用户当前在面板中查看 Grok Bot：${bot.name}（id: ${bot.id}，类型: ${bot.kind}）`,
+            }],
+            structuredContent: { selectedBot: { id: bot.id, name: bot.name, kind: bot.kind } },
+          });
+        } catch {}
+      }
+
+      function applyToolPayload(payload) {
+        if (!payload || typeof payload !== "object") return;
+        if (Array.isArray(payload.agents) && payload.summary) {
+          state.agentsScan = payload;
+          switchWorkspace("agents");
+          renderAgentsPanel();
+          return;
+        }
+        if (Array.isArray(payload.bots)) {
+          state.bots = payload.bots;
+          state.authOk = payload.ok !== false;
+          state.authSource = payload.authSource || state.authSource;
+          updateStatusUi();
+          renderBotList();
+        }
+        if (payload.selectedBot && payload.selectedBot.id) {
+          state.selectedBotId = payload.selectedBot.id;
+          if (payload.explicitSelection) state.view = "chat";
+          if (Array.isArray(payload.messages)) {
+            state.messagesByBot.set(payload.selectedBot.id, payload.messages);
+          }
+          renderBotList();
+          renderActiveBot();
+        } else if (payload.id && Array.isArray(payload.messages)) {
+          state.selectedBotId = payload.id;
+          state.messagesByBot.set(payload.id, payload.messages);
+          state.view = "chat";
+          renderBotList();
+          renderActiveBot();
+        }
+      }
+
+      window.addEventListener("message", (event) => {
+        const msg = event.data;
+        if (!msg || typeof msg !== "object") return;
+        if (msg.id !== undefined && pendingRpc.has(msg.id)) {
+          const entry = pendingRpc.get(msg.id);
+          pendingRpc.delete(msg.id);
+          clearTimeout(entry.timer);
+          if (msg.error) entry.reject(new Error(msg.error.message || "MCP 错误"));
+          else entry.resolve(msg.result);
+          return;
+        }
+        if (msg.method === "ui/resource-teardown" && msg.id !== undefined) {
+          postToHost({ jsonrpc: "2.0", id: msg.id, result: {} });
+          return;
+        }
+        if (msg.method === "ui/notifications/host-context-changed") {
+          applyHostContext(msg.params);
+        } else if (msg.method === "ui/notifications/tool-input") {
+          const botArg = msg.params?.arguments?.bot;
+          if (typeof botArg === "string" && botArg.trim() && state.bots.length) {
+            const hit = state.bots.find((b) => b.id === botArg || b.name === botArg || b.shortId === botArg);
+            if (hit) selectBot(hit.id);
+          }
+        } else if (msg.method === "ui/notifications/tool-result") {
+          const r = msg.params;
+          if (r?.structuredContent) applyToolPayload(r.structuredContent);
+          else {
+            const text = r?.content?.find((c) => c.type === "text")?.text;
+            if (text) {
+              try { applyToolPayload(JSON.parse(text)); } catch {}
+            }
+          }
+        }
+      });
+
+      let initPromise = null;
+      async function initMcpHost() {
+        if (mcpInitialized) return;
+        if (initPromise) return initPromise;
+        initPromise = (async () => {
+          const res = await mcpRequest("ui/initialize", {
+            appInfo: { name: "grok-bot", version: "0.3.1" },
+            appCapabilities: {},
+            protocolVersion: "2026-01-26",
+          });
+          applyHostContext(res?.hostContext);
+          mcpInitialized = true;
+          mcpNotify("ui/notifications/initialized", {});
+          try {
+            const h = Math.min(Math.max(document.documentElement.scrollHeight || 560, 480), 760);
+            mcpNotify("ui/notifications/size-changed", { height: h });
+          } catch {}
+        })();
+        return initPromise;
+      }
+
+      // ---- 顶层工作区切换 ----
+      function switchWorkspace(target) {
+        state.workspace = target === "agents" ? "agents" : "bots";
+        for (const btn of el.topNavSeg.querySelectorAll(".nav-btn")) {
+          btn.classList.toggle("active", btn.dataset.workspace === state.workspace);
+        }
+        el.botsWorkspace.hidden = state.workspace !== "bots";
+        el.agentsWorkspace.hidden = state.workspace !== "agents";
+      }
+
+      // ---- Bot 会话渲染 ----
+      function updateStatusUi() {
+        el.statusDot.classList.remove("ok", "err");
+        if (state.authOk === true) {
+          el.statusDot.classList.add("ok");
+          const teamCount = state.bots.filter((b) => b.kind === "team").length;
+          el.statusText.textContent = `${state.bots.length} 个会话（含 ${teamCount} 个团队）`;
+        } else if (state.authOk === false) {
+          el.statusDot.classList.add("err");
+          el.statusText.textContent = "未检测到 Grok Bot 登录";
+        } else {
+          el.statusText.textContent = "连接中…";
+        }
+      }
+
+      function currentBot() {
+        return state.bots.find((b) => b.id === state.selectedBotId) || null;
+      }
+
+      function filteredBots() {
+        const q = state.query.trim().toLowerCase();
+        return state.bots.filter((b) => {
+          if (state.filter !== "all" && b.kind !== state.filter) return false;
+          if (!q) return true;
+          return (b.name || "").toLowerCase().includes(q)
+            || (b.description || "").toLowerCase().includes(q)
+            || (b.id || "").toLowerCase().includes(q);
+        });
+      }
+
+      function renderBotList() {
+        const items = filteredBots();
+        el.botList.innerHTML = "";
+        if (!items.length) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.style.padding = "24px 10px";
+          empty.textContent = state.bots.length ? "没有匹配的 Bot" : "暂无 Bot";
+          el.botList.appendChild(empty);
+          return;
+        }
+        for (const bot of items) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `bot-item${bot.id === state.selectedBotId ? " active" : ""}`;
+          btn.dataset.botId = bot.id;
+
+          const av = document.createElement("div");
+          av.className = "avatar";
+          av.style.background = avatarColor(bot);
+          av.textContent = (bot.name || "G").slice(0, 1).toUpperCase();
+
+          const meta = document.createElement("div");
+          meta.className = "bot-meta";
+
+          const titleRow = document.createElement("div");
+          titleRow.className = "bot-title-row";
+          const nameSpan = document.createElement("span");
+          nameSpan.className = "bot-name";
+          nameSpan.textContent = bot.name;
+          const badge = document.createElement("span");
+          badge.className = `badge${bot.kind === "team" ? " team" : ""}`;
+          badge.textContent = bot.kind === "team" ? "团队" : "Bot";
+          titleRow.append(nameSpan, badge);
+
+          const desc = document.createElement("div");
+          desc.className = "bot-desc";
+          desc.textContent = bot.description || bot.shortId || bot.id;
+
+          meta.append(titleRow, desc);
+          btn.append(av, meta);
+          el.botList.appendChild(btn);
+        }
+      }
+
+      function renderMessages() {
+        const bot = currentBot();
+        el.messagesList.innerHTML = "";
+        if (!bot) return;
+        const remote = state.messagesByBot.get(bot.id) || [];
+        const opt = state.optimisticByBot.get(bot.id) || [];
+        const all = [...remote, ...opt];
+        if (!all.length) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.innerHTML = "<strong>暂无历史消息</strong><span>在下方输入第一句话即可开始和这个 Bot 对话。</span>";
+          el.messagesList.appendChild(empty);
+          return;
+        }
+        for (const msg of all) {
+          const row = document.createElement("div");
+          row.className = `msg-row ${msg.role}${msg.isProgress ? " progress" : ""}`;
+
+          const meta = document.createElement("div");
+          meta.className = "msg-meta";
+          const who = document.createElement("span");
+          who.textContent = msg.role === "user" ? "我" : bot.name;
+          meta.appendChild(who);
+          const timeText = formatTime(msg.timestampMs);
+          if (timeText) {
+            const ts = document.createElement("span");
+            ts.textContent = timeText;
+            meta.appendChild(ts);
+          }
+
+          const bubble = document.createElement("div");
+          bubble.className = "bubble";
+          bubble.innerHTML = renderMarkdownSafe(msg.text);
+
+          row.append(meta, bubble);
+          if (msg.role === "bot" && !msg.isProgress) {
+            const actions = document.createElement("div");
+            actions.className = "msg-actions";
+            const copyBtn = document.createElement("button");
+            copyBtn.type = "button";
+            copyBtn.className = "mini-btn";
+            copyBtn.textContent = "复制";
+            copyBtn.dataset.copyMsg = msg.text;
+            const quoteBtn = document.createElement("button");
+            quoteBtn.type = "button";
+            quoteBtn.className = "mini-btn";
+            quoteBtn.textContent = state.mode === "mcp" ? "发送到 Agent" : "复制引用";
+            quoteBtn.dataset.quoteMsg = `[${bot.name} 回复]\n${msg.text}`;
+            actions.append(copyBtn, quoteBtn);
+            row.appendChild(actions);
+          }
+          el.messagesList.appendChild(row);
+        }
+        el.messagesList.scrollTop = el.messagesList.scrollHeight;
+      }
+
+      function renderMemories() {
+        el.memoryList.innerHTML = "";
+        if (state.memoryNote) {
+          const note = document.createElement("div");
+          note.className = "mem-head";
+          note.textContent = state.memoryNote;
+          el.memoryList.appendChild(note);
+        }
+        if (!state.memories.length) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.textContent = "点击「导出记忆」或输入关键词回忆";
+          el.memoryList.appendChild(empty);
+          return;
+        }
+        for (const item of state.memories) {
+          const box = document.createElement("div");
+          box.className = "mem-item";
+          const head = document.createElement("div");
+          head.className = "mem-head";
+          const tags = document.createElement("span");
+          tags.textContent = [item.scopeLabel || item.scope, item.tierLabel || item.tier, item.learnedAt].filter(Boolean).join(" · ") || "记忆";
+          const forgetBtn = document.createElement("button");
+          forgetBtn.type = "button";
+          forgetBtn.className = "mini-btn";
+          forgetBtn.textContent = "忘掉";
+          forgetBtn.dataset.forgetText = item.text;
+          head.append(tags, forgetBtn);
+
+          const body = document.createElement("div");
+          body.className = "mem-text";
+          body.textContent = item.text;
+          box.append(head, body);
+          el.memoryList.appendChild(box);
+        }
+      }
+
+      function renderActiveBot() {
+        el.botsWorkspace.dataset.view = state.view;
+        const bot = currentBot();
+        if (!bot) {
+          el.emptyMain.hidden = false;
+          el.chatSection.hidden = true;
+          return;
+        }
+        el.emptyMain.hidden = true;
+        el.chatSection.hidden = false;
+        el.chatAvatar.style.background = avatarColor(bot);
+        el.chatAvatar.textContent = (bot.name || "G").slice(0, 1).toUpperCase();
+        el.chatName.textContent = bot.name;
+        el.chatKindBadge.textContent = bot.kind === "team" ? "团队房间" : "Grok Bot";
+        el.chatKindBadge.className = `badge${bot.kind === "team" ? " team" : ""}`;
+        el.chatDesc.textContent = bot.description || bot.id;
+
+        const isTeam = bot.kind === "team";
+        el.memoryTabBtn.hidden = isTeam;
+        if (isTeam && state.tab === "memory") state.tab = "chat";
+
+        for (const btn of document.querySelectorAll(".seg-btn")) {
+          btn.classList.toggle("active", btn.dataset.tab === state.tab);
+        }
+        el.chatPane.hidden = state.tab !== "chat";
+        el.memoryPane.hidden = state.tab !== "memory";
+
+        if (state.activeWait && state.activeWait.botId === bot.id) {
+          el.waitBanner.hidden = false;
+          el.waitBannerText.textContent = state.activeWait.note || "后台正在等待 Bot 回复…";
+        } else {
+          el.waitBanner.hidden = true;
+        }
+        renderMessages();
+      }
+
+      // ---- Agent 管理面板渲染 ----
+      function renderAgentsPanel() {
+        const scan = state.agentsScan;
+        if (!scan) {
+          el.agentsGrid.innerHTML = '<div class="empty-state">正在扫描本机 Agent 工具…</div>';
+          return;
+        }
+
+        el.agentsNavPill.hidden = false;
+        el.agentsNavPill.textContent = `${scan.summary.connected}/${scan.summary.installed}`;
+
+        const s = scan.summary;
+        const authOk = scan.auth?.ok;
+        el.agentsSummary.innerHTML = [
+          { label: "本机已检测", val: `${s.installed} / ${s.total}` },
+          { label: "支持一键接入", val: String(s.autoSupported) },
+          { label: "当前已接入", val: String(s.connected) },
+          { label: "Grok Bot 登录", val: authOk ? `已就绪 (${scan.auth.source})` : "未就绪" },
+        ].map((item) => `<div class="stat-box"><span class="stat-label">${escHtml(item.label)}</span><span class="stat-val">${escHtml(item.val)}</span></div>`).join("");
+
+        const rows = state.agentsShowAll ? scan.agents : scan.agents.filter((a) => a.installed);
+        el.agentsGrid.innerHTML = "";
+        if (!rows.length) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.textContent = "未检测到本机支持的 Agent，可勾选右上角「显示未安装工具」查看完整列表。";
+          el.agentsGrid.appendChild(empty);
+          return;
+        }
+
+        for (const ag of rows) {
+          const card = document.createElement("article");
+          card.className = `agent-card${ag.connected ? " connected" : ""}${ag.installed ? "" : " dim"}`;
+
+          const head = document.createElement("div");
+          head.className = "agent-head";
+
+          const titleCol = document.createElement("div");
+          titleCol.className = "agent-title-col";
+
+          const nameRow = document.createElement("div");
+          nameRow.className = "agent-name-row";
+          const nameEl = document.createElement("span");
+          nameEl.className = "agent-name";
+          nameEl.textContent = ag.name;
+          const catBadge = document.createElement("span");
+          catBadge.className = "badge";
+          catBadge.textContent = ag.category === "ide" ? "IDE" : ag.category === "desktop" ? "桌面端" : "CLI";
+          nameRow.append(nameEl, catBadge);
+
+          const badges = document.createElement("div");
+          badges.className = "agent-badges";
+
+          const instBadge = document.createElement("span");
+          instBadge.className = `badge${ag.installed ? " ok" : ""}`;
+          instBadge.textContent = ag.installed ? "已安装" : "未检测到";
+
+          const supBadge = document.createElement("span");
+          supBadge.className = `badge${ag.supportStatus === "auto" ? " team" : ag.supportStatus === "manual" ? " warn" : ""}`;
+          supBadge.textContent = ag.supportStatus === "auto"
+            ? "支持一键接入"
+            : ag.supportStatus === "manual"
+              ? "支持手动接入"
+              : "暂不支持自动";
+
+          const connBadge = document.createElement("span");
+          connBadge.className = `badge${ag.connectionState === "connected" ? " ok" : ag.connectionState === "partial" ? " warn" : ""}`;
+          connBadge.textContent = ag.connectionState === "connected"
+            ? "已接入"
+            : ag.connectionState === "partial"
+              ? "部分接入"
+              : ag.connectionState === "unsupported"
+                ? "仅 CLI 配合"
+                : ag.installed
+                  ? "未接入"
+                  : "未安装";
+
+          badges.append(instBadge, supBadge, connBadge);
+          titleCol.append(nameRow, badges);
+
+          const switchLabel = document.createElement("label");
+          switchLabel.className = "switch";
+          switchLabel.title = !ag.installed
+            ? "本机未安装该工具"
+            : !ag.canToggle
+              ? (ag.statusDetail || "不支持一键开关")
+              : (ag.connected ? "点击断开接入" : "点击一键接入");
+          const input = document.createElement("input");
+          input.type = "checkbox";
+          input.setAttribute("role", "switch");
+          input.checked = Boolean(ag.connected);
+          input.disabled = state.agentsBusy || !ag.installed || !ag.canToggle;
+          input.dataset.agentToggle = ag.id;
+          const slider = document.createElement("span");
+          slider.className = "slider";
+          switchLabel.append(input, slider);
+
+          head.append(titleCol, switchLabel);
+
+          const info = document.createElement("div");
+          info.className = "agent-info";
+          const detailLine = document.createElement("div");
+          detailLine.textContent = `状态：${ag.statusDetail}`;
+          const feLine = document.createElement("div");
+          feLine.textContent = `前端：${ag.frontendCapability}`;
+          info.append(detailLine, feLine);
+
+          if (ag.configPath) {
+            const pathLine = document.createElement("div");
+            pathLine.className = "agent-path";
+            pathLine.textContent = ag.configPath;
+            info.appendChild(pathLine);
+          }
+
+          if (Array.isArray(ag.linkedProviders) && ag.linkedProviders.length) {
+            const chips = document.createElement("div");
+            chips.className = "linked-chips";
+            for (const p of ag.linkedProviders) {
+              const chip = document.createElement("span");
+              chip.className = `badge${p.connected ? " ok" : ""}`;
+              chip.textContent = `${p.name} ${p.connected ? "✓" : "✗"}`;
+              chips.appendChild(chip);
+            }
+            info.appendChild(chips);
+          }
+
+          card.append(head, info);
+
+          if (ag.manualHint) {
+            const hintBox = document.createElement("div");
+            hintBox.className = "hint-box";
+            const hintTop = document.createElement("div");
+            hintTop.style.display = "flex";
+            hintTop.style.justifyContent = "space-between";
+            hintTop.style.alignItems = "center";
+            const hintTitle = document.createElement("strong");
+            hintTitle.textContent = ag.supportStatus === "manual" ? "手动配置片段" : "接入说明";
+            const copyBtn = document.createElement("button");
+            copyBtn.type = "button";
+            copyBtn.className = "mini-btn";
+            copyBtn.textContent = "复制";
+            copyBtn.dataset.copyHint = ag.manualHint;
+            hintTop.append(hintTitle, copyBtn);
+
+            const hintCode = document.createElement("div");
+            hintCode.className = "hint-code";
+            hintCode.textContent = ag.manualHint;
+            hintBox.append(hintTop, hintCode);
+            card.appendChild(hintBox);
+          }
+
+          el.agentsGrid.appendChild(card);
+        }
+      }
+
+      async function loadAgents(quiet = false) {
+        if (!quiet) {
+          state.agentsBusy = true;
+          el.rescanAgentsBtn.disabled = true;
+        }
+        try {
+          const data = await callTool("grok_bot_agents_scan", {});
+          state.agentsScan = data;
+          if (data?.auth) {
+            state.authOk = data.auth.ok;
+            state.authSource = data.auth.source || "";
+            updateStatusUi();
+          }
+          el.agentsNavPill.hidden = false;
+          el.agentsNavPill.textContent = `${data.summary.connected}/${data.summary.installed}`;
+          if (state.workspace === "agents") renderAgentsPanel();
+        } catch (err) {
+          if (!quiet) {
+            el.agentsNotice.hidden = false;
+            el.agentsNotice.textContent = `扫描失败：${err.message || String(err)}`;
+          }
+        } finally {
+          state.agentsBusy = false;
+          el.rescanAgentsBtn.disabled = false;
+        }
+      }
+
+      async function handleToggleAgent(agentId, enabled) {
+        state.agentsBusy = true;
+        renderAgentsPanel();
+        el.agentsNotice.hidden = true;
+        try {
+          const res = await callTool("grok_bot_agent_toggle", { agent: agentId, enabled });
+          if (res.scan) state.agentsScan = res.scan;
+          else await loadAgents(true);
+
+          if (agentId === "all") {
+            const okCount = (res.results || []).filter((r) => r.ok).length;
+            const note = `${enabled ? "已批量接入" : "已批量断开"} ${okCount} 个 Agent。请重启对应工具会话以生效。`;
+            el.agentsNotice.hidden = false;
+            el.agentsNotice.textContent = note;
+            showToast(note);
+          } else {
+            const name = res.agent?.name || agentId;
+            const hint = res.restartHint ? `（${res.restartHint}）` : "";
+            const note = `${name} ${enabled ? "已开启接入" : "已断开接入"}${hint}`;
+            el.agentsNotice.hidden = false;
+            el.agentsNotice.textContent = note;
+            showToast(note);
+          }
+        } catch (err) {
+          el.agentsNotice.hidden = false;
+          el.agentsNotice.textContent = `操作失败：${err.message || String(err)}`;
+          await loadAgents(true);
+        } finally {
+          state.agentsBusy = false;
+          renderAgentsPanel();
+        }
+      }
+
+      // ---- Bot 会话操作 ----
+      async function loadBots(preferredBot) {
+        el.refreshBotsBtn.disabled = true;
+        showError("");
+        try {
+          const data = await callTool("grok_bot_panel", preferredBot ? { bot: preferredBot } : {});
+          if (data?.ok === false) {
+            state.authOk = false;
+            state.bots = [];
+            updateStatusUi();
+            renderBotList();
+            showError(data.reason || "未读取到本机 Grok Bot 登录");
+            return;
+          }
+          state.authOk = true;
+          state.authSource = data.authSource || "";
+          state.bots = Array.isArray(data.bots) ? data.bots : [];
+          updateStatusUi();
+          if (data.selectedBot?.id) {
+            state.selectedBotId = data.selectedBot.id;
+            state.messagesByBot.set(data.selectedBot.id, data.messages || []);
+            if (preferredBot) state.view = "chat";
+          } else if (state.bots.length && !state.selectedBotId) {
+            state.selectedBotId = state.bots[0].id;
+            await loadSession(state.selectedBotId);
+          }
+          renderBotList();
+          renderActiveBot();
+        } catch (err) {
+          state.authOk = false;
+          updateStatusUi();
+          showError(err.message || String(err));
+        } finally {
+          el.refreshBotsBtn.disabled = false;
+        }
+      }
+
+      async function loadSession(botId) {
+        const target = botId || state.selectedBotId;
+        if (!target) return;
+        el.refreshChatBtn.disabled = true;
+        try {
+          const data = await callTool("grok_bot_session_messages", { bot: target, limit: 50 });
+          state.messagesByBot.set(data.id, data.messages || []);
+          state.optimisticByBot.delete(data.id);
+          renderActiveBot();
+        } catch (err) {
+          showError(err.message || String(err));
+        } finally {
+          el.refreshChatBtn.disabled = false;
+        }
+      }
+
+      async function selectBot(botId) {
+        state.selectedBotId = botId;
+        state.view = "chat";
+        state.memories = [];
+        state.memoryNote = "";
+        renderBotList();
+        renderActiveBot();
+        syncModelContext(currentBot());
+        await loadSession(botId);
+      }
+
+      let waitTimer = 0;
+      async function pollWaitOnce() {
+        const active = state.activeWait;
+        if (!active) return;
+        try {
+          const job = await callTool("grok_bot_wait", { waitId: active.waitId });
+          if (job.status === "pending") {
+            active.note = job.replies?.length
+              ? `已收到 ${job.replies.length} 条片段，仍在等待完成…`
+              : (job.note || "后台正在等待 Bot 回复…");
+            if (job.replies?.length) {
+              state.optimisticByBot.set(active.botId, [
+                { role: "user", text: active.sentText, timestampMs: active.sentAt },
+                ...job.replies.map((r) => ({ role: "bot", text: r, timestampMs: Date.now() })),
+              ]);
+            }
+            renderActiveBot();
+            waitTimer = setTimeout(pollWaitOnce, 2000);
+            return;
+          }
+          state.activeWait = null;
+          clearTimeout(waitTimer);
+          if (job.status === "error") showError(job.error || "回复失败");
+          else if (active.onDone) active.onDone(job);
+          await loadSession(active.botId);
+        } catch (err) {
+          state.activeWait = null;
+          showError(err.message || String(err));
+          renderActiveBot();
+        }
+      }
+
+      async function sendCurrentMessage() {
+        const bot = currentBot();
+        const text = el.composerInput.value.trim();
+        if (!bot || !text) return;
+        el.sendBtn.disabled = true;
+        showError("");
+        try {
+          const toolName = state.sendMode === "computer" ? "grok_bot_computer" : "grok_bot_ask";
+          const args = state.sendMode === "computer"
+            ? { bot: bot.id, task: text }
+            : { bot: bot.id, text };
+          const job = await callTool(toolName, args);
+          el.composerInput.value = "";
+          state.optimisticByBot.set(bot.id, [{ role: "user", text, timestampMs: Date.now() }]);
+          state.activeWait = {
+            waitId: job.waitId,
+            botId: bot.id,
+            sentText: text,
+            sentAt: Date.now(),
+            note: job.note || "已发送，正在等待回复…",
+          };
+          renderActiveBot();
+          clearTimeout(waitTimer);
+          waitTimer = setTimeout(pollWaitOnce, 1800);
+        } catch (err) {
+          showError(err.message || String(err));
+        } finally {
+          el.sendBtn.disabled = false;
+        }
+      }
+
+      async function waitForExtraJob(waitId, onDone) {
+        clearTimeout(waitTimer);
+        state.activeWait = { waitId, botId: state.selectedBotId, sentText: "", sentAt: Date.now(), note: "云端处理中…", onDone };
+        renderActiveBot();
+        await pollWaitOnce();
+      }
+
+      // ---- 事件绑定 ----
+      el.topNavSeg.addEventListener("click", (e) => {
+        const btn = e.target.closest(".nav-btn");
+        if (!btn) return;
+        const target = btn.dataset.workspace || "bots";
+        switchWorkspace(target);
+        if (target === "agents") loadAgents();
+      });
+
+      el.rescanAgentsBtn.addEventListener("click", () => loadAgents());
+      el.enableAllAgentsBtn.addEventListener("click", () => handleToggleAgent("all", true));
+      el.disableAllAgentsBtn.addEventListener("click", () => handleToggleAgent("all", false));
+      el.showAllAgentsChk.addEventListener("change", () => {
+        state.agentsShowAll = el.showAllAgentsChk.checked;
+        renderAgentsPanel();
+      });
+
+      el.agentsGrid.addEventListener("change", (e) => {
+        const input = e.target.closest("input[data-agent-toggle]");
+        if (!input) return;
+        handleToggleAgent(input.dataset.agentToggle, input.checked);
+      });
+
+      el.agentsGrid.addEventListener("click", async (e) => {
+        const copyBtn = e.target.closest("button[data-copy-hint]");
+        if (!copyBtn) return;
+        await navigator.clipboard?.writeText(copyBtn.dataset.copyHint || "");
+        showToast("已复制到剪贴板");
+      });
+
+      el.refreshBotsBtn.addEventListener("click", () => loadBots());
+      el.refreshChatBtn.addEventListener("click", () => loadSession());
+      el.checkWaitBtn.addEventListener("click", () => { clearTimeout(waitTimer); pollWaitOnce(); });
+      el.backBtn.addEventListener("click", () => {
+        state.view = "list";
+        el.botsWorkspace.dataset.view = "list";
+      });
+      el.copyIdBtn.addEventListener("click", async () => {
+        const bot = currentBot();
+        if (!bot) return;
+        await navigator.clipboard?.writeText(bot.id);
+        showToast("已复制 Bot ID");
+      });
+      el.searchInput.addEventListener("input", () => {
+        state.query = el.searchInput.value;
+        renderBotList();
+      });
+
+      document.querySelector(".filter-tabs").addEventListener("click", (e) => {
+        const btn = e.target.closest(".filter-tab");
+        if (!btn) return;
+        state.filter = btn.dataset.filter || "all";
+        for (const item of document.querySelectorAll(".filter-tab")) {
+          item.classList.toggle("active", item === btn);
+        }
+        renderBotList();
+      });
+
+      el.botList.addEventListener("click", (e) => {
+        const btn = e.target.closest(".bot-item");
+        if (!btn) return;
+        selectBot(btn.dataset.botId);
+      });
+
+      el.messagesList.addEventListener("click", async (e) => {
+        const link = e.target.closest("a[data-ext-link]");
+        if (link) {
+          e.preventDefault();
+          openExternal(link.dataset.extLink);
+          return;
+        }
+        const copyCode = e.target.closest("[data-copy-code]");
+        if (copyCode) {
+          const codeEl = copyCode.closest(".code-block")?.querySelector("pre code");
+          if (codeEl) {
+            await navigator.clipboard?.writeText(codeEl.textContent || "");
+            showToast("已复制代码");
+          }
+          return;
+        }
+        const copyMsg = e.target.closest("[data-copy-msg]");
+        if (copyMsg) {
+          await navigator.clipboard?.writeText(copyMsg.dataset.copyMsg || "");
+          showToast("已复制回复");
+          return;
+        }
+        const quoteMsg = e.target.closest("[data-quote-msg]");
+        if (quoteMsg) {
+          await sendToAgentChat(quoteMsg.dataset.quoteMsg || "");
+        }
+      });
+
+      document.getElementById("tabSeg").addEventListener("click", (e) => {
+        const btn = e.target.closest(".seg-btn");
+        if (!btn) return;
+        state.tab = btn.dataset.tab || "chat";
+        renderActiveBot();
+        if (state.tab === "memory") renderMemories();
+      });
+
+      document.querySelector(".mode-pills").addEventListener("click", (e) => {
+        const btn = e.target.closest(".mode-pill");
+        if (!btn) return;
+        state.sendMode = btn.dataset.mode || "ask";
+        for (const pill of document.querySelectorAll(".mode-pill")) {
+          pill.classList.toggle("active", pill === btn);
+        }
+        el.composerInput.placeholder = state.sendMode === "computer"
+          ? "输入要 Bot 在它自己的云端电脑上执行的任务…"
+          : "向 Grok Bot 发一句话…";
+      });
+
+      el.sendBtn.addEventListener("click", sendCurrentMessage);
+      el.composerInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+          e.preventDefault();
+          sendCurrentMessage();
+        }
+      });
+
+      el.memLoadBtn.addEventListener("click", async () => {
+        const bot = currentBot();
+        if (!bot) return;
+        el.memLoadBtn.disabled = true;
+        try {
+          const res = await callTool("grok_bot_memory_list", { bot: bot.id });
+          if (res.waitId) {
+            await waitForExtraJob(res.waitId, (job) => {
+              state.memories = job.memories || [];
+              state.memoryNote = job.note || "已从 Bot 导出";
+              renderMemories();
+            });
+          } else {
+            state.memories = res.memories || [];
+            state.memoryNote = res.source === "server" ? "直连服务端记忆" : (res.note || "");
+            renderMemories();
+          }
+        } catch (err) {
+          showError(err.message || String(err));
+        } finally {
+          el.memLoadBtn.disabled = false;
+        }
+      });
+
+      el.memRecallBtn.addEventListener("click", async () => {
+        const bot = currentBot();
+        const query = el.memRecallInput.value.trim();
+        if (!bot || !query) return;
+        el.memRecallBtn.disabled = true;
+        try {
+          const res = await callTool("grok_bot_memory_recall", { bot: bot.id, query });
+          if (res.waitId) {
+            await waitForExtraJob(res.waitId, (job) => {
+              state.memories = job.memories || [];
+              state.memoryNote = `按「${query}」回忆的结果`;
+              renderMemories();
+            });
+          }
+        } catch (err) {
+          showError(err.message || String(err));
+        } finally {
+          el.memRecallBtn.disabled = false;
+        }
+      });
+
+      el.memWriteBtn.addEventListener("click", async () => {
+        const bot = currentBot();
+        const text = el.memWriteText.value.trim();
+        if (!bot || !text) return;
+        el.memWriteBtn.disabled = true;
+        try {
+          const res = await callTool("grok_bot_memory_write", {
+            bot: bot.id,
+            text,
+            scope: el.memScopeSelect.value,
+            tier: el.memTierSelect.value,
+          });
+          el.memWriteText.value = "";
+          if (res.waitId) {
+            await waitForExtraJob(res.waitId, () => {
+              showToast("记忆已写入");
+              el.memLoadBtn.click();
+            });
+          }
+        } catch (err) {
+          showError(err.message || String(err));
+        } finally {
+          el.memWriteBtn.disabled = false;
+        }
+      });
+
+      el.memoryList.addEventListener("click", async (e) => {
+        const btn = e.target.closest("[data-forget-text]");
+        if (!btn) return;
+        const bot = currentBot();
+        if (!bot) return;
+        btn.disabled = true;
+        try {
+          const res = await callTool("grok_bot_memory_forget", {
+            bot: bot.id,
+            text: btn.dataset.forgetText,
+          });
+          if (res.waitId) {
+            await waitForExtraJob(res.waitId, () => {
+              showToast("已请求忘掉该记忆");
+              el.memLoadBtn.click();
+            });
+          }
+        } catch (err) {
+          showError(err.message || String(err));
+          btn.disabled = false;
+        }
+      });
+
+      // ---- 启动 ----
+      (async () => {
+        const injectedBase = typeof window.__GROK_BOT_HTTP_BASE__ === "string" ? window.__GROK_BOT_HTTP_BASE__ : "";
+        if (injectedBase || window.parent === window) {
+          state.mode = "http";
+          state.httpBase = injectedBase || "/api";
+          el.transportBadge.textContent = "Web UI";
+        } else {
+          state.mode = "mcp";
+          el.transportBadge.textContent = "MCP App";
+        }
+        const params = new URLSearchParams(location.search);
+        const preferredTab = params.get("tab") || "";
+        const preferredBot = params.get("bot") || "";
+        if (preferredTab === "agents") {
+          switchWorkspace("agents");
+          await loadAgents();
+          void loadBots(preferredBot);
+        } else {
+          await loadBots(preferredBot);
+          void loadAgents(true);
+        }
+      })();
+    })();
+  </script>
+</body>
+</html>

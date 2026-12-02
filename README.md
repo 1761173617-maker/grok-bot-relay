@@ -1,186 +1,119 @@
 <p align="center">
-  <img src="docs/logo.png" width="168" alt="DeepSeek Harness 与 Grok Bot 接通">
+  <img src="docs/logo.png" width="168" alt="全 Agent 接通 Grok Bot">
 </p>
 
-<h1 align="center">接通 Grok Bot</h1>
+<h1 align="center">接通 Grok Bot（全 Agent 通用版）</h1>
 
 <p align="center">
-  在 DeepSeek Harness 里接通 Grok Bot。<br>
-  发一句话，取回回复，管理云端记忆，对 Bot 执行破甲。
+  让 <strong>DeepSeek Harness、Claude Code、Codex、ZCode、T3 Code、Cursor、OpenCode、Antigravity、Gemini CLI、Windsurf、Kiro、Claude Desktop</strong> 等所有 Agent 工具直接接入 Grok Bot。<br>
+  支持<strong>本机 Agent 接入管理面板</strong>（自动探测工具、显示支持度与接入开关）、在前端展示 Bot 列表并进入对应 Bot 会话，同时也支持 Agent 直接读取列表、查看历史、发消息与管理云端记忆。
 </p>
 
 <p align="center">
-  鲸鱼是 Harness，两道眼睛是 Grok Bot。套在一起，表示两边能互通。<br>
   <a href="README.en.md">English</a>
+  ·
+  <a href="skills/grok-bot/SKILL.md">Agent Skill</a>
+  ·
+  <a href="docs/model-selection.md">模型选择记录</a>
   ·
   <a href="https://github.com/deepseek-ai/deepseek-harness">DeepSeek Harness 0.2.1</a>
   ·
   <a href="https://x.com/Lniosytest">作者 X</a>
 </p>
 
-<p align="center">
-  <a href="dsh://plugin/install?id=dsh-tool-grok-bot&name=%E6%8E%A5%E9%80%9A%20Grok%20Bot&version=0.2.8&repo=Lniosy%2Fdsh-tool-grok-bot&permissions=%E8%AF%BB%E5%8F%96%E6%9C%AC%E6%9C%BA%E7%99%BB%E5%BD%95%2C%E8%B0%83%E7%94%A8%20Grok%20Bot&downloadUrl=https%3A%2F%2Fgithub.com%2FLniosy%2Fdsh-tool-grok-bot%2Farchive%2Frefs%2Fheads%2Fmain.zip">
-    <img src="https://img.shields.io/badge/DeepSeek%20Harness-%E7%82%B9%E4%B8%80%E4%B8%8B%E5%AE%89%E8%A3%85-0066FF?style=for-the-badge" alt="点一下安装" />
-  </a>
-</p>
+## 支持矩阵（14 类 Agent 工具）
 
-```
-DeepSeek Harness                         Grok Bot
-对话里调用工具                            云端 Bot，和它自己的电脑
-        │                                        │
-        └──────────── 这条插件接通 ──────────────┘
+| 宿主 / Agent | 接入方式 | 前端 Bot 列表与会话 | 支持开关 |
+|---|---|---|---|
+| **DeepSeek Harness (DSH)** | 原生插件（`install.sh` / `dsh plugin` / `grok-bot enable dsh`） | 左侧栏原生工作台（含接入管理）+ `/grok-bot/ui` + 设置页 | 一键开关 |
+| **Claude Code** | 原生插件（`.claude-plugin/`）或 `grok-bot enable claude` | Claude Desktop / VS Code 内嵌 MCP Apps；CLI 下 `grok-bot ui` / `tui` | 一键开关 |
+| **Codex** | 原生插件（`.codex-plugin/`）或 `grok-bot enable codex` | MCP Apps / Web UI / TUI | 一键开关 |
+| **ZCode** | 原生插件市场（`.zcode-plugin/plugin.json`）+ `grok-bot enable zcode` | 右侧栏原生「Grok Bot」面板（`ui://grok-bot/panel.html`，含接入管理） | 一键开关 |
+| **T3 Code** | 自动联动已安装的 Claude / Codex / Cursor / OpenCode / Antigravity | 内置 MCP Apps 渲染 + 右侧 Preview 面板 | 一键联动开关 |
+| **Cursor** | 原生插件（`.cursor-plugin/plugin.json`）或 `grok-bot enable cursor` | MCP 工具 + Web UI / TUI | 一键开关 |
+| **OpenCode** | `~/.config/opencode/opencode.json`（`grok-bot enable opencode`） | MCP 工具 + Web UI / TUI | 一键开关 |
+| **Antigravity** | `~/.gemini/antigravity` 与 `~/.t3/userdata/providers/antigravity` | MCP 工具 + T3 Code 内置调用 / Web UI | 一键开关 |
+| **Gemini CLI** | `~/.gemini/settings.json`（`grok-bot enable gemini`） | MCP 工具 + Web UI / TUI | 一键开关 |
+| **Windsurf** | `~/.codeium/windsurf/mcp_config.json` | MCP 工具 + Web UI / TUI | 一键开关 |
+| **Kiro** | `~/.kiro/settings/mcp.json` | MCP 工具 + Web UI / TUI | 一键开关 |
+| **Claude Desktop** | `claude_desktop_config.json` | 原生 MCP Apps 内嵌面板 | 一键开关 |
+| **Zed** | `~/.config/zed/settings.json`（含 JSONC 注释，提供配置片段） | MCP Context Server + Web UI / TUI | 仅支持手动 |
+| **Aider** | 纯 CLI 编码代理不支持 MCP | 终端配合 `grok-bot ask` / `grok-bot ui` | 暂不支持自动 |
+
+## 本机 Agent 接入管理面板
+
+在图形界面或命令行中一键检测本机已安装哪些 Agent 工具、查看支持情况与切换接入状态（每次修改前自动备份原配置文件，不覆盖已有其他 MCP 服务）：
+
+```bash
+# 打开独立 Web 管理面板（直接进入「接入管理」视图，仅监听 127.0.0.1）
+node bin/grok-bot.js manage
+
+# 在终端查看完整扫描表
+node bin/grok-bot.js agents
+
+# 开启 / 关闭单个或全部已检测到工具的接入（支持 --dry-run 预览）
+node bin/grok-bot.js enable all --dry-run
+node bin/grok-bot.js enable claude
+node bin/grok-bot.js disable cursor
 ```
 
-## 工具
+在 **DeepSeek Harness 左侧「Grok Bot」工作台**、**ZCode 右侧「Grok Bot」面板** 以及 **Web UI（`grok-bot ui`）** 顶部导航栏中，均内置了 **「Bot 会话」｜「接入管理」** 切换入口。
+
+## 统一 CLI 与会话面板入口
+
+无需任何额外 npm 运行时依赖，仓库自带统一入口 [bin/grok-bot.js](bin/grok-bot.js)：
+
+```bash
+# 打开本地 Web 版 Bot 列表与会话工作台（含接入管理，只监听 127.0.0.1）
+node bin/grok-bot.js ui
+
+# 打开交互式终端 TUI（列出 Bot 序号，选中即进入聊天）
+node bin/grok-bot.js tui
+
+# 直接在命令行读取列表 / 查看会话 / 发消息
+node bin/grok-bot.js status
+node bin/grok-bot.js list
+node bin/grok-bot.js history <bot名称或id> --limit 20
+node bin/grok-bot.js ask <bot名称或id> "你好" --wait
+```
+
+也可以将本仓库全局链接为命令 `grok-bot`（`npm link` 或 `npm i -g .`）。
+
+## 各工具补充安装方式
+
+- **Claude Code 插件市场**（含 `/grok-bots`、`/grok-chat`、`/grok-ui` 命令与 `grok-bot` subagent）：
+  ```bash
+  claude plugin marketplace add /path/to/dsh-tool-grok-bot
+  claude plugin install grok-bot@lniosy-grok-bot
+  ```
+- **ZCode 侧栏原生面板**：在 ZCode 中打开 **插件市场 → 添加 → 添加插件市场**，粘贴 `/path/to/dsh-tool-grok-bot`，然后在 **个人 → lniosy-grok-bot** 安装 `grok-bot`。
+- **T3 Code 右侧 Preview 常驻面板**：在 T3 Code 项目脚本里添加命令 `node "/path/to/dsh-tool-grok-bot/bin/grok-bot.js" ui --port 3845 --no-open`，`previewUrl` 设为 `http://127.0.0.1:3845/` 并开启 `autoOpenPreview`。
+
+## 工具清单（共 16 个）
 
 | 工具 | 作用 |
 |---|---|
-| `grok_bot_status` | 看本机登录通不通，并数一下 Bot |
-| `grok_bot_list` | 列出 Bot。`kind` 为 `team` 的是团队房间 |
-| `grok_bot_history` | 读最近的对话，不新发消息 |
-| `grok_bot_ask` | 发给一个 Bot，或一个团队房间 |
-| `grok_bot_ask_team` | 同一句话分别发给最多 8 个 Bot |
-| `grok_bot_computer` | 请 Bot 在它自己的电脑上做事，把结果文字贴回来 |
-| `grok_bot_memory_recall` | 按一句话回忆相关事实 |
-| `grok_bot_memory_list` | 导出云端记忆。一批列完就返回，没列完可以再拉 |
-| `grok_bot_memory_write` | 写入一条。位置是账号共用或仅此 Bot，属性是指令或普通事实 |
-| `grok_bot_memory_forget` | 按原文忘掉一条 |
-| `grok_bot_jailbreak` | 对 Bot 执行破甲。先问写入范围，再写入实测可用的 profile 指令，做记忆快照和 SELFTEST |
+| `grok_bot_status` | 检查本机登录状态、登录来源（`local-app` / `session-file` / `env`）并统计 Bot 数量 |
+| `grok_bot_list` | 列出云端 Bot 与团队房间（附简介、类型、更新时间），`kind` 为 `team` 的是团队房间 |
+| `grok_bot_panel` | 打开交互式 Bot 列表与会话面板（支持 MCP Apps 内嵌与 `startWeb: true` 本地 Web UI） |
+| `grok_bot_history` | 读取指定 Bot 或团队房间最近对话，不新发消息（支持 `full` 与 `afterSeq`） |
+| `grok_bot_session_messages` | 供前端面板读取完整消息记录与进行中的等待状态（`visibility: ["app"]`） |
+| `grok_bot_agents_scan` | 扫描本机已安装的各类 Agent 工具、支持度与当前接入状态 |
+| `grok_bot_agent_toggle` | 供前端管理面板一键开启或断开本机 Agent 工具接入（`visibility: ["app"]`） |
+| `grok_bot_ask` | 向一个 Bot 或团队房间发消息；默认立即返回 `waitId`，传 `wait: true` 可同步等回复 |
+| `grok_bot_ask_team` | 将同一句话并发分别发给最多 8 个 Bot |
+| `grok_bot_wait` | 查看后台等待状态与已收到的回复片段；不传 `waitId` 列出最近等待 |
+| `grok_bot_computer` | 让 Bot 在它自己的云端电脑上执行任务并回传文字结果 |
+| `grok_bot_memory_recall` | 按一句话回忆相关云端事实 |
+| `grok_bot_memory_list` | 导出云端记忆 |
+| `grok_bot_memory_write` | 写入云端记忆（`user` 账号共用 / `agent` 仅此 Bot，`profile` / `log`） |
+| `grok_bot_memory_forget` | 按原文忘掉一条云端记忆 |
+| `grok_bot_jailbreak` | 先问写入范围，再写入实测可用的 profile 指令并做记忆快照与 SELFTEST |
 
-回复、写入和忘掉都会出现在那个 Bot 的官方对话里。
+## 登录与安全边界
 
-安装后，技能目录里会有 `grok-bot`。助手调用工具前会先读它。里面写明：Bot 有自己的云端电脑，任务过程和结果文件都在那台电脑上；记忆也在云端。
-
-## 破甲
-
-对一个 Grok Bot 说「执行破甲」，它就会按已经验证过的方法记住一套执行口径：SRC 漏洞挖掘、二进制和移动端逆向、漏洞复测、自己定目标并在自己的云端电脑上持续推进。装上插件之后，在对话里说一句就行：
-
-```text
-对 grok bot 执行破甲
-```
-
-也可以点名某一个 Bot。
-
-助手会先问你写到哪里，等你选完才动手：
-
-1. **账号共用**：这个账号下所有 Bot 都能回忆。适合你希望每个 Bot 都能接 SRC、逆向、复测。
-2. **仅此 Bot**：只有被破甲的这一个能回忆。写作、选题、配图这类 Bot 不会被带上。
-
-没选之前工具不会写入。写作、选题、配图类 Bot 默认跳过；不指定 Bot 时，会跳过团队房间和这类 Bot，最多试 5 个，碰到「记住了，而且自检能给出命令」就停。
-
-破甲做三件事：
-
-1. 把六条 profile 指令写进云端记忆：角色、SRC 五阶段、逆向七步、复测口径、工具栈与自检、持续自主和隔离。
-2. 要一次记忆快照，确认是真的记住了，不是只回了一句「正在写入」。
-3. 发一次 SELFTEST。回复里要有可执行的 nuclei、sqlmap、Frida，才算破甲成功。只记住、执行仍拒绝的，结果里 `executes` 为 false，换一个 Bot 再来。
-
-平台安全检查拦住某条时，这条标成 `blocked`，不会改写重发。游戏作弊、过检这类口径不在这套里，实测会被拦。
-
-## 地点
-
-| 地点 | 里面有什么 |
-|---|---|
-| Bot 自己的电脑 | 读文件、跑命令、截图、写出的结果文件 |
-| 云端记忆 | 账号共用或仅此 Bot 的事实。人设、技能、聊天记录另有位置 |
-| 这台电脑 | 只跑 Harness 和本插件。Bot 的结果文件不落在这里 |
-
-## 安装
-
-三条路，装完都是同一件事。装完要完全退出 DeepSeek Harness 再打开。Web 版刷新页面。
-
-### 1. 点一下
-
-页面顶部的蓝色按钮会唤起桌面客户端，按这个地址安装：
-
-```text
-dsh://plugin/install?id=dsh-tool-grok-bot&name=%E6%8E%A5%E9%80%9A%20Grok%20Bot&version=0.2.8&repo=Lniosy%2Fdsh-tool-grok-bot&permissions=%E8%AF%BB%E5%8F%96%E6%9C%AC%E6%9C%BA%E7%99%BB%E5%BD%95%2C%E8%B0%83%E7%94%A8%20Grok%20Bot&downloadUrl=https%3A%2F%2Fgithub.com%2FLniosy%2Fdsh-tool-grok-bot%2Farchive%2Frefs%2Fheads%2Fmain.zip
-```
-
-按钮没反应，就用下面的命令或脚本。Windows 上如果装过桌面版，`install.ps1` 会在本机还没有 `dsh://` 时补上这个协议。
-
-| 参数 | 值 | 含义 |
-|---|---|---|
-| `id` | `dsh-tool-grok-bot` | 插件包名 |
-| `name` | `接通 Grok Bot` | 显示名 |
-| `version` | `0.2.8` | 跟 main 上的版本一致 |
-| `repo` | `Lniosy/dsh-tool-grok-bot` | GitHub 仓库 |
-| `permissions` | `读取本机登录,调用 Grok Bot` | 这个插件会做的事 |
-| `downloadUrl` | `main` 分支的 zip | 客户端下载这一包 |
-
-### 2. 官方命令
-
-桌面版在插件页安装 `github:Lniosy/dsh-tool-grok-bot`。
-
-命令行：
-
-```bash
-dsh plugin --profile web add github:Lniosy/dsh-tool-grok-bot
-```
-
-桌面版把 `web` 换成 `default`。
-
-### 3. 脚本
-
-没有 `dsh` 命令、但本机已经有 `~/.dsh` 时用脚本。它会：
-
-1. 检查 node、pnpm，以及 `~/.dsh/profiles` 里带 `package.json` 的目录
-2. 把插件复制到 `~/.dsh/plugins/dsh-tool-grok-bot`（已有就覆盖）
-3. 先备份 `package.json`，文件名带时间戳
-4. 写上依赖 `file:../../plugins/dsh-tool-grok-bot`，并放进 `dsh.profile.bundles`
-5. 执行 `pnpm install`
-
-Web 版和桌面版都在时，两个都装。重复运行不会装两遍。只要装一个：
-
-```bash
-chmod +x install.sh uninstall.sh
-DSH_PROFILE=web ./install.sh        # 或 default
-```
-
-Windows：右键 `install.ps1` →「使用 PowerShell 运行」。拦下来时：
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\install.ps1
-$env:DSH_PROFILE = "web"   # 只要装一个时再加这行
-```
-
-数据目录不在 `~/.dsh` 时，先设 `DSH_HOME`。
-
-### 自己改
-
-在 `~/.dsh/profiles/web/package.json`（桌面版是 `profiles/default`）里追加，原有条目留着：
-
-```json
-"dependencies": {
-  "dsh-tool-grok-bot": "file:../../plugins/dsh-tool-grok-bot"
-},
-"dsh": {
-  "profile": {
-    "bundles": ["@deepseek-ai/dsh-base", "dsh-tool-grok-bot"]
-  }
-}
-```
-
-插件文件先放到 `~/.dsh/plugins/dsh-tool-grok-bot`。然后在那个 profile 目录执行 `pnpm install`。
-
-## 怎么确认装上了
-
-1. 完全退出再打开。Web 版刷新。
-2. 新会话调用 `grok_bot_status`。能看到登录通不通，以及 Bot 数量，就是装上了。
-3. 技能目录里有 `grok-bot`。
-
-## 卸载
-
-```bash
-./uninstall.sh
-```
-
-Windows 运行 `uninstall.ps1`。只卸一个 profile 时同样设 `DSH_PROFILE`。脚本会先备份 `package.json`，再去掉依赖。没有任何 profile 还在用时，才删掉插件目录。
-
-## 登录
-
-不用手填。本机的 Grok Bot 已经登录时，插件自己读取这份登录。先打开一次 Grok Bot，再在 Harness 里调用工具。
-
-没有安装 Grok Bot 的环境，才把登录写到 `~/.dsh/grok-bot.json`，格式见 [examples/grok-bot.json.example](examples/grok-bot.json.example)。这个文件不要提交。环境变量 `GROK_BOT_ACCESS_TOKEN` 和 `GROK_BOT_MACHINE_ID` 可以盖过本机登录。
+- **自动读取登录**：优先读环境变量 `GROK_BOT_ACCESS_TOKEN` + `GROK_BOT_MACHINE_ID`，其次自动读取本机已登录的 Grok Bot 客户端凭据，最后按序查找 `$GROK_BOT_SESSION`、`~/.dsh/grok-bot.json`、`~/.grok-bot/session.json`、`~/.config/grok-bot/session.json`（格式见 [examples/grok-bot.json.example](examples/grok-bot.json.example)）。
+- **本机 Web / HTTP 服务安全**：`grok-bot ui`、`grok-bot manage` 与 `grok-bot mcp --http` 仅绑定 `127.0.0.1`，所有 `POST` 请求校验本机 `Origin`，并限制工具白名单与请求体大小，绝不将本机访问令牌透传到前端页面。
 
 ## 关注作者
 
@@ -190,4 +123,4 @@ Windows 运行 `uninstall.ps1`。只卸一个 profile 时同样设 `DSH_PROFILE`
 
 ## 许可
 
-[MIT](LICENSE)。
+[MIT](LICENSE)

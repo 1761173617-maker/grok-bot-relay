@@ -1,0 +1,16 @@
+{
+  "name": "grok-bot",
+  "version": "0.3.1",
+  "description": "Connect Grok Bot across Claude Code, DeepSeek Harness, Codex, ZCode, and Cursor. Browse bot lists, enter bot sessions, send tasks, and manage cloud memory.",
+  "author": {
+    "name": "Lniosy",
+    "url": "https://github.com/Lniosy/dsh-tool-grok-bot"
+  },
+  "homepage": "https://github.com/Lniosy/dsh-tool-grok-bot",
+  "repository": "https://github.com/Lniosy/dsh-tool-grok-bot",
+  "license": "MIT",
+  "keywords": ["grok", "grok-bot", "bot", "memory", "mcp", "mcp-apps"],
+  "skills": "./skills",
+  "commands": "./commands",
+  "agents": ["./agents/grok-bot.md"]
+}

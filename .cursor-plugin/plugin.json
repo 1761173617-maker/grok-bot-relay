@@ -1,0 +1,16 @@
+{
+  "name": "grok-bot",
+  "version": "0.3.1",
+  "description": "Connect Grok Bot in Cursor: read bot lists, enter interactive bot sessions, send messages, and manage cloud memory.",
+  "author": {
+    "name": "Lniosy",
+    "url": "https://github.com/Lniosy/dsh-tool-grok-bot"
+  },
+  "homepage": "https://github.com/Lniosy/dsh-tool-grok-bot",
+  "repository": "https://github.com/Lniosy/dsh-tool-grok-bot",
+  "license": "MIT",
+  "keywords": ["grok", "grok-bot", "bot", "memory", "mcp"],
+  "skills": "./skills",
+  "commands": "./commands",
+  "mcpServers": "./.codex-plugin/mcp.json"
+}

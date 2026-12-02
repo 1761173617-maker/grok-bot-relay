@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "接通 Grok Bot",
-    "description": "在对话里问 Grok Bot，管理它的云端记忆，或对它执行破甲。"
+    "description": "在 DeepSeek Harness、Claude Code、Codex、ZCode、Cursor 等所有 Agent 里展示 Grok Bot 列表、进入对应 Bot 会话并管理云端记忆。"
   }
 }

@@ -2,8 +2,7 @@
   "mcpServers": {
     "grok-bot": {
       "command": "node",
-      "args": ["lib/codex-mcp.js"],
-      "cwd": "."
+      "args": ["${CLAUDE_PLUGIN_ROOT}/lib/mcp-server.js"]
     }
   }
 }

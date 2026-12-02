@@ -1,31 +1,44 @@
 {
   "name": "dsh-tool-grok-bot",
-  "version": "0.2.8",
-  "description": "Ask one Grok Bot, or several bots, from DeepSeek Harness or Codex.",
+  "version": "0.3.1",
+  "description": "Connect Grok Bot across DeepSeek Harness, Claude Code, Codex, ZCode, Cursor and any MCP/CLI agent, with interactive bot list and session UI.",
   "type": "module",
   "main": "lib/index.js",
+  "bin": {
+    "grok-bot": "./bin/grok-bot.js"
+  },
   "icon": "./icon.png",
   "exports": {
     ".": "./lib/index.js",
+    "./client": "./lib/dsh-client.js",
+    "./mcp": "./lib/mcp-server.js",
     "./cordis.patch.yml": "./cordis.patch.yml",
     "./package.json": "./package.json",
     "./locale/*.json": "./locale/*.json"
   },
+  "scripts": {
+    "test": "node --test test/verify.mjs",
+    "mcp": "node lib/mcp-server.js",
+    "ui": "node bin/grok-bot.js ui",
+    "manage": "node bin/grok-bot.js manage",
+    "agents": "node bin/grok-bot.js agents",
+    "tui": "node bin/grok-bot.js tui",
+    "doctor": "node bin/grok-bot.js doctor"
+  },
   "files": [
-    "lib/index.js",
-    "lib/host.js",
-    "lib/ask.js",
-    "lib/codex-mcp.js",
-    "lib/inbox.js",
-    ".codex-plugin/plugin.json",
-    ".mcp.json",
-    ".agents/plugins/marketplace.json",
+    "bin/grok-bot.js",
+    "lib/",
+    "ui/panel.html",
+    "commands/",
+    "agents/",
     "skills/grok-bot/SKILL.md",
-    "lib/guide.js",
-    "lib/jailbreak.js",
-    "lib/memory.js",
-    "lib/more.js",
-    "lib/session.js",
+    ".claude-plugin/",
+    ".codex-plugin/",
+    ".cursor-plugin/",
+    ".zcode-plugin/",
+    ".agents/plugins/marketplace.json",
+    "marketplace.json",
+    ".mcp.json",
     "cordis.patch.yml",
     "examples/grok-bot.json.example",
     "icon.png",
@@ -41,10 +54,25 @@
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-slots"
+      ]
     }
   },
   "peerDependencies": {
     "@deepseek-ai/dsh-tools": "^0.2.1-rc.5",
     "@deepseek-ai/cordis": "^4.0.1"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-tools": {
+      "optional": true
+    },
+    "@deepseek-ai/cordis": {
+      "optional": true
+    }
   }
 }

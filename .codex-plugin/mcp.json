@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "grok-bot": {
+      "command": "node",
+      "args": ["lib/mcp-server.js"],
+      "cwd": "."
+    }
+  }
+}

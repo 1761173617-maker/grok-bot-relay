@@ -1,0 +1,38 @@
+{
+  "name": "grok-bot",
+  "version": "0.3.1",
+  "description": "Connect Grok Bot in ZCode: browse bot list in the side panel, enter bot chat sessions, send messages, and manage cloud memory.",
+  "description_i18n": {
+    "en": "Connect Grok Bot in ZCode: browse bot list in the side panel, enter bot chat sessions, send messages, and manage cloud memory.",
+    "zh-CN": "在 ZCode 中直接接入 Grok Bot：侧栏展示 Bot 列表并进入对应会话，支持 Agent 读取列表、发消息与管理云端记忆。"
+  },
+  "author": {
+    "name": "Lniosy",
+    "url": "https://github.com/Lniosy/dsh-tool-grok-bot"
+  },
+  "license": "MIT",
+  "skills": "skills",
+  "commands": "commands",
+  "mcpServers": {
+    "grok-bot": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/lib/mcp-server.js"]
+    }
+  },
+  "ui": {
+    "surfaces": [
+      {
+        "id": "grok-bot",
+        "title": {
+          "zh-CN": "Grok Bot",
+          "en-US": "Grok Bot"
+        },
+        "icon": "bot",
+        "server": "grok-bot",
+        "resourceUri": "ui://grok-bot/panel.html",
+        "availability": "session"
+      }
+    ]
+  }
+}
