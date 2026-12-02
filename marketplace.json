@@ -4,7 +4,7 @@
     {
       "name": "grok-bot",
       "source": "./",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "description": "Grok Bot Relay — Connect Grok Bot in ZCode and MCP Apps hosts with interactive bot list and session UI.",
       "displayName": "Grok Bot Relay",
       "displayName_i18n": {

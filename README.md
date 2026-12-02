@@ -58,7 +58,7 @@ node bin/grok-bot.js enable claude
 node bin/grok-bot.js disable cursor
 ```
 
-在 **DeepSeek Harness 左侧「Grok Bot 中继」工作台**、**ZCode 右侧「Grok Bot 中继」面板** 以及 **Web UI（`grok-bot ui`）** 顶部导航栏中，均内置了 **「会话」｜「接入管理」** 切换入口；主界面支持浅色/深色主题切换、键盘导航、分组开关与批量操作确认。
+在 **DeepSeek Harness 左侧「Grok Bot 中继」工作台**、**ZCode 右侧「Grok Bot 中继」面板** 以及 **Web UI（`grok-bot ui`）** 顶部导航栏中，均内置了 **「会话」｜「接入管理」** 切换入口；主界面完整还原 27 种 Grok Bot 官方角色头像，支持浅色/深色主题切换、图片灯箱预览、音视频播放、文件收发与粘贴/拖拽上传、键盘导航、分组开关与批量操作确认。
 
 ## 统一 CLI 与会话面板入口
 
@@ -90,21 +90,23 @@ node bin/grok-bot.js ask <bot名称或id> "你好" --wait
 - **ZCode 侧栏原生面板**：在 ZCode 中打开 **插件市场 → 添加 → 添加插件市场**，粘贴本地仓库路径，然后在 **个人 → lniosy-grok-bot** 安装 `grok-bot`。
 - **T3 Code 右侧 Preview 常驻面板**：在 T3 Code 项目脚本里添加命令 `node "/path/to/grok-bot-relay/bin/grok-bot.js" ui --port 3845 --no-open`，`previewUrl` 设为 `http://127.0.0.1:3845/` 并开启 `autoOpenPreview`。
 
-## 工具清单（共 16 个）
+## 工具清单（共 18 个）
 
 | 工具 | 作用 |
 |---|---|
 | `grok_bot_status` | 检查本机登录状态、登录来源（`local-app` / `session-file` / `env`）并统计 Bot 数量 |
 | `grok_bot_list` | 列出云端 Bot 与团队房间（附简介、类型、更新时间），`kind` 为 `team` 的是团队房间 |
 | `grok_bot_panel` | 打开交互式 Bot 列表与会话面板（支持 MCP Apps 内嵌与 `startWeb: true` 本地 Web UI） |
-| `grok_bot_history` | 读取指定 Bot 或团队房间最近对话，不新发消息（支持 `full` 与 `afterSeq`） |
-| `grok_bot_session_messages` | 供前端面板读取完整消息记录与进行中的等待状态（`visibility: ["app"]`） |
+| `grok_bot_history` | 读取指定 Bot 或团队房间最近对话（含图片与附件），不新发消息（支持 `full` 与 `afterSeq`） |
+| `grok_bot_session_messages` | 供前端面板读取完整消息记录（含媒体附件）与进行中的等待状态（`visibility: ["app"]`） |
 | `grok_bot_agents_scan` | 扫描本机已安装的各类 Agent 工具、支持度与当前接入状态 |
 | `grok_bot_agent_toggle` | 供前端管理面板一键开启或断开本机 Agent 工具接入（`visibility: ["app"]`） |
-| `grok_bot_ask` | 向一个 Bot 或团队房间发消息；默认立即返回 `waitId`，传 `wait: true` 可同步等回复 |
+| `grok_bot_ask` | 向一个 Bot 或团队房间发消息（支持 `files` 本机路径自动上传或 `attachments`）；默认返回 `waitId`，`wait: true` 同步等回复 |
 | `grok_bot_ask_team` | 将同一句话并发分别发给最多 8 个 Bot |
 | `grok_bot_wait` | 查看后台等待状态与已收到的回复片段；不传 `waitId` 列出最近等待 |
-| `grok_bot_computer` | 让 Bot 在它自己的云端电脑上执行任务并回传文字结果 |
+| `grok_bot_computer` | 让 Bot 在它自己的云端电脑上执行任务并回传文字结果（支持附带 `files` / `attachments`） |
+| `grok_bot_attachment_download` | 下载或预览会话中的云端图片/文件附件（可传 `saveTo` 保存到本机或 `inlineBase64` 预览） |
+| `grok_bot_attachment_upload` | 上传本地图片/文件到云端 Bot（`visibility: ["app"]`） |
 | `grok_bot_memory_recall` | 按一句话回忆相关云端事实 |
 | `grok_bot_memory_list` | 导出云端记忆 |
 | `grok_bot_memory_write` | 写入云端记忆（`user` 账号共用 / `agent` 仅此 Bot，`profile` / `log`） |

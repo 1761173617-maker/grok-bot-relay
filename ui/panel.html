@@ -456,18 +456,39 @@
     }
 
     .avatar {
-      width: 32px;
-      height: 32px;
-      border-radius: 9px;
+      width: 34px;
+      height: 34px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-weight: 600;
-      font-size: 13px;
-      color: #ffffff;
       flex: none;
-      letter-spacing: -0.02em;
+      position: relative;
     }
+    .avatar svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .avatar-team-grid {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 2px;
+      padding: 2px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .avatar-team-grid .mini-av {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .avatar-team-grid svg { width: 100%; height: 100%; display: block; }
 
     .bot-meta { flex: 1; min-width: 0; }
     .bot-title-row {
@@ -888,6 +909,259 @@
       gap: 5px;
     }
     .jump-bottom-btn:hover { background: var(--hover); }
+
+    /* ---- 消息内媒体与附件 ---- */
+    .bubble.media-only {
+      padding: 6px;
+      background: transparent !important;
+      border: 0 !important;
+    }
+    .msg-media {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .bubble p + .msg-media,
+    .bubble ul + .msg-media,
+    .bubble ol + .msg-media,
+    .bubble .code-block + .msg-media,
+    .bubble blockquote + .msg-media {
+      margin-top: 8px;
+    }
+
+    .msg-images {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 6px;
+      max-width: 440px;
+    }
+    .msg-images.single {
+      display: block;
+      max-width: 320px;
+    }
+    .msg-img-btn {
+      display: block;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: var(--surface);
+      position: relative;
+      width: 100%;
+      text-align: left;
+    }
+    .msg-img-btn:hover { border-color: var(--border-strong); }
+    .msg-img-btn img {
+      display: block;
+      width: 100%;
+      max-height: 280px;
+      object-fit: cover;
+      background: var(--surface);
+    }
+    .msg-images:not(.single) .msg-img-btn img {
+      aspect-ratio: 4 / 3;
+      max-height: 180px;
+    }
+    .msg-img-cap {
+      padding: 4px 8px;
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .msg-video-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: var(--card);
+      max-width: 380px;
+    }
+    .msg-video-card video {
+      display: block;
+      width: 100%;
+      max-height: 260px;
+      background: #000000;
+    }
+    .msg-audio-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-width: 340px;
+    }
+    .msg-audio-card audio { width: 100%; height: 32px; }
+
+    .file-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--card);
+      color: var(--fg);
+      max-width: 360px;
+      min-width: 210px;
+    }
+    .msg-row.user .file-card {
+      background: var(--panel);
+      color: var(--fg);
+    }
+    .file-ext {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--muted);
+      flex: none;
+      text-transform: uppercase;
+    }
+    .file-info { flex: 1; min-width: 0; }
+    .file-name {
+      font-size: 12.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .file-meta {
+      font-size: 11px;
+      color: var(--subtle);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .file-dl-btn {
+      height: 26px;
+      padding: 0 9px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--fg);
+      font-size: 11.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      text-decoration: none;
+      flex: none;
+    }
+    .file-dl-btn:hover { background: var(--hover); border-color: var(--border-strong); }
+
+    /* ---- 待发附件预览与拖拽态 ---- */
+    .composer-card.drag-over {
+      border-style: dashed;
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .pending-atts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+    }
+    .pending-chip {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 24px 4px 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--card);
+      max-width: 210px;
+      font-size: 11.5px;
+    }
+    .pending-chip.is-img { padding: 3px; border-radius: 8px; }
+    .pending-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 6px;
+      object-fit: cover;
+      display: block;
+    }
+    .pending-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 500;
+    }
+    .pending-size { font-size: 10.5px; color: var(--subtle); }
+    .pending-remove {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 0;
+      background: rgba(0, 0, 0, 0.65);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      padding: 0;
+      line-height: 1;
+    }
+    .pending-remove:hover { background: var(--danger); }
+
+    /* ---- 全屏灯箱 ---- */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(0, 0, 0, 0.86);
+      backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+    }
+    .lightbox-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: #f4f4f5;
+      padding-bottom: 12px;
+    }
+    .lightbox-cap {
+      font-size: 13px;
+      opacity: 0.88;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .lightbox-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+    .lightbox-stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: auto;
+    }
+    .lightbox-img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 8px;
+      box-shadow: var(--shadow-md);
+    }
 
     /* ---- 卡片式输入区 ---- */
     .composer-shell {
@@ -1585,7 +1859,7 @@
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg>
                 <span>列表</span>
               </button>
-              <div id="chatAvatar" class="avatar">G</div>
+              <div id="chatAvatar" class="avatar"></div>
               <div class="chat-title-wrap">
                 <div class="chat-title">
                   <span id="chatName" class="chat-title-name"></span>
@@ -1628,9 +1902,16 @@
                   </svg>
                   <span>任务将在 Bot 自己的云端电脑上执行并返回文字结果</span>
                 </div>
-                <textarea id="composerInput" class="composer-input" rows="1" placeholder="向 Grok Bot 发一句话…"></textarea>
+                <div id="pendingAttachments" class="pending-atts" hidden></div>
+                <input id="fileInput" type="file" multiple hidden />
+                <textarea id="composerInput" class="composer-input" rows="1" placeholder="向 Grok Bot 发一句话（支持粘贴截图或拖拽文件）…"></textarea>
                 <div class="composer-footer">
                   <div class="mode-pills">
+                    <button id="attachBtn" class="btn icon-only" type="button" title="添加图片或文件（支持拖拽或 Ctrl/Cmd+V 粘贴截图）" aria-label="添加图片或文件">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+                      </svg>
+                    </button>
                     <button class="mode-pill active" type="button" data-mode="ask">聊天消息</button>
                     <button class="mode-pill" type="button" data-mode="computer">云端电脑任务</button>
                   </div>
@@ -1728,6 +2009,19 @@
         </div>
       </div>
     </div>
+
+    <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="图片预览" hidden>
+      <div class="lightbox-bar">
+        <span id="lightboxCap" class="lightbox-cap"></span>
+        <div class="lightbox-actions">
+          <button id="lightboxDlBtn" class="btn" type="button">下载原图</button>
+          <button id="lightboxCloseBtn" class="btn" type="button">关闭 (Esc)</button>
+        </div>
+      </div>
+      <div id="lightboxStage" class="lightbox-stage">
+        <img id="lightboxImg" class="lightbox-img" alt="" />
+      </div>
+    </div>
   </div>
 
   <div id="toast" class="toast" aria-live="polite" hidden></div>
@@ -1739,21 +2033,54 @@
       const PANEL_VERSION = (typeof window.__GROK_BOT_VERSION__ === "string" && window.__GROK_BOT_VERSION__)
         || "__PANEL_APP_VERSION__";
       const THEME_STORAGE_KEY = "grok-bot-relay-theme";
-      const AVATAR_COLORS = {
-        cyan: "#0891b2",
-        blue: "#2563eb",
-        purple: "#7c3aed",
-        violet: "#7c3aed",
-        indigo: "#4f46e5",
-        green: "#059669",
-        emerald: "#059669",
-        teal: "#0d9488",
-        amber: "#d97706",
-        orange: "#ea580c",
-        pink: "#db2777",
-        rose: "#e11d48",
-        red: "#dc2626",
-        slate: "#475569",
+
+      // 官方 12 色渐变（与 Grok Bot 客户端完全一致）
+      const OFFICIAL_GRADIENTS = {
+        black: { lf: "#585858", lt: "#000000", df: "#FFFFFF", dt: "#C2C2C2", eyeL: "#ffffff", eyeD: "#111113" },
+        brown: { lf: "#AE8968", lt: "#855C36", df: "#A27952", dt: "#604227", eyeL: "#ffffff", eyeD: "#ffffff" },
+        red: { lf: "#FF5667", lt: "#E02135", df: "#FF3E51", dt: "#A21826", eyeL: "#ffffff", eyeD: "#ffffff" },
+        orange: { lf: "#FF8838", lt: "#E05B00", df: "#FF781C", dt: "#C24E00", eyeL: "#ffffff", eyeD: "#ffffff" },
+        yellow: { lf: "#FFAF38", lt: "#E08600", df: "#FFA31C", dt: "#C27400", eyeL: "#ffffff", eyeD: "#ffffff" },
+        lemon: { lf: "#FFDD38", lt: "#E0BB00", df: "#FFD91C", dt: "#C2A100", eyeL: "#1c1917", eyeD: "#1c1917" },
+        green: { lf: "#1CCF82", lt: "#009957", df: "#00C972", dt: "#008048", eyeL: "#ffffff", eyeD: "#ffffff" },
+        cyan: { lf: "#58D3C5", lt: "#00A592", df: "#1CC3B0", dt: "#007769", eyeL: "#ffffff", eyeD: "#ffffff" },
+        blue: { lf: "#459FFE", lt: "#0E74E0", df: "#2A92FE", dt: "#0C64C1", eyeL: "#ffffff", eyeD: "#ffffff" },
+        violet: { lf: "#B792FE", lt: "#804EE0", df: "#9159FE", dt: "#5C39A1", eyeL: "#ffffff", eyeD: "#ffffff" },
+        magenta: { lf: "#FF77BE", lt: "#E02A88", df: "#FF47A6", dt: "#A21E62", eyeL: "#ffffff", eyeD: "#ffffff" },
+        gray: { lf: "#A6A6A6", lt: "#696969", df: "#B7B7B7", dt: "#777777", eyeL: "#ffffff", eyeD: "#ffffff" },
+      };
+      const DEFAULT_COLOR_KEYS = ["brown", "red", "orange", "yellow", "green", "cyan", "blue", "violet", "magenta", "gray"];
+      const DEFAULT_SHAPE_KEYS = ["blob", "cloud", "square", "sparkle", "clover", "heart", "flower", "teardrop", "tablet", "wedge", "house", "star", "hex"];
+
+      // 27 种官方角色 SVG 轮廓（viewBox 0..36）+ 眼睛垂直偏移
+      const SHAPE_SPECS = {
+        blob: { d: "M18 3.5 C26.6 3.5 32.5 9.4 32.5 18 C32.5 26.6 26.6 32.5 18 32.5 C9.4 32.5 3.5 26.6 3.5 18 C3.5 9.4 9.4 3.5 18 3.5 Z", ey: 18 },
+        pebble: { d: "M18 5 C26.8 4.6 33 10.6 32.6 18.2 C32.2 25.8 25.8 31.2 18 31 C10.2 30.8 3.6 25.4 3.6 17.8 C3.6 10.2 9.6 5.4 18 5 Z", ey: 18.2 },
+        bean: { d: "M17.5 4.2 C25.8 3.8 31.8 9.2 31.8 16.5 C31.8 21 29.2 23.8 29.8 27 C30.4 30.4 25 32.4 17.8 32 C10 31.6 4.2 26 4.2 18 C4.2 10 9.8 4.6 17.5 4.2 Z", ey: 18.2 },
+        egg: { d: "M18 3 C24.6 3 31 11.4 31 20.6 C31 28.4 25.4 33 18 33 C10.6 33 5 28.4 5 20.6 C5 11.4 11.4 3 18 3 Z", ey: 19.6 },
+        squircle: { d: "M18 3.5 C29.5 3.5 32.5 6.5 32.5 18 C32.5 29.5 29.5 32.5 18 32.5 C6.5 32.5 3.5 29.5 3.5 18 C3.5 6.5 6.5 3.5 18 3.5 Z", ey: 18 },
+        tablet: { d: "M18 4.8 C29.6 4.8 32.8 7.6 32.8 18 C32.8 28.4 29.6 31.2 18 31.2 C6.4 31.2 3.2 28.4 3.2 18 C3.2 7.6 6.4 4.8 18 4.8 Z", ey: 18.2 },
+        capsule: { d: "M13 3.5 H23 C28.5 3.5 32.5 9.8 32.5 18 C32.5 26.2 28.5 32.5 23 32.5 H13 C7.5 32.5 3.5 26.2 3.5 18 C3.5 9.8 7.5 3.5 13 3.5 Z", ey: 18 },
+        cylinder: { d: "M11 4 H25 C29.4 4 32 7.2 32 18 C32 28.8 29.4 32 25 32 H11 C6.6 32 4 28.8 4 18 C4 7.2 6.6 4 11 4 Z", ey: 18 },
+        hex: { d: "M18 3.2 L29.2 9.4 C30.8 10.3 31.6 11.8 31.6 13.6 V22.4 C31.6 24.2 30.8 25.7 29.2 26.6 L18 32.8 L6.8 26.6 C5.2 25.7 4.4 24.2 4.4 22.4 V13.6 C4.4 11.8 5.2 10.3 6.8 9.4 Z", ey: 18.2 },
+        gem: { d: "M18 3.4 L28.5 8 L32.6 18 L28.5 28 L18 32.6 L7.5 28 L3.4 18 L7.5 8 Z", ey: 18 },
+        crystal: { d: "M18 2.6 L28.6 10.6 L28.6 25.4 L18 33.4 L7.4 25.4 L7.4 10.6 Z", ey: 18 },
+        wedge: { d: "M18 3.4 C20.8 3.4 22.8 5.4 24.6 8.8 L31.2 22.2 C33 25.8 31.4 31.6 26.2 31.6 H9.8 C4.6 31.6 3 25.8 4.8 22.2 L11.4 8.8 C13.2 5.4 15.2 3.4 18 3.4 Z", ey: 20.6 },
+        shield: { d: "M18 3.2 C24.5 3.2 29.6 5.2 31.4 6.6 C32 7.1 32.2 7.8 32.2 8.7 V17.2 C32.2 25.2 25.6 30.8 18 33 C10.4 30.8 3.8 25.2 3.8 17.2 V8.7 C3.8 7.8 4 7.1 4.6 6.6 C6.4 5.2 11.5 3.2 18 3.2 Z", ey: 16.5 },
+        dome: { d: "M18 3.8 C26.6 3.8 32.2 10 32.2 19.2 V26.8 C32.2 29.8 29.8 31.8 26.8 31.8 H9.2 C6.2 31.8 3.8 29.8 3.8 26.8 V19.2 C3.8 10 9.4 3.8 18 3.8 Z", ey: 19.4 },
+        arch: { d: "M18 4 C26.4 4 31.8 9.8 31.8 18.6 V28.2 C31.8 30.6 30 32.2 27.6 32.2 H8.4 C6 32.2 4.2 30.6 4.2 28.2 V18.6 C4.2 9.8 9.6 4 18 4 Z", ey: 19.2 },
+        cloud: { d: "M18 6.4 C21.8 6.4 24.8 8.4 26.2 11.2 C29.8 11.6 32.8 14.6 32.8 18.6 C32.8 23 29.4 26.6 25 27.4 C23 29.4 20.6 30.4 18 30.4 C15.4 30.4 13 29.4 11 27.4 C6.6 26.6 3.2 23 3.2 18.6 C3.2 14.6 6.2 11.6 9.8 11.2 C11.2 8.4 14.2 6.4 18 6.4 Z", ey: 19 },
+        teardrop: { d: "M18 3 C20.4 3 31.8 14.2 31.8 21.8 C31.8 28.4 26 33 18 33 C10 33 4.2 28.4 4.2 21.8 C4.2 14.2 15.6 3 18 3 Z", ey: 21.2 },
+        leaf: { d: "M29.6 6.4 C32.2 14.2 29.8 23.8 23.6 28.8 C17.6 33.4 9.2 32.6 5.8 29.6 C4 26.2 3.2 17.8 7.8 11.8 C12.8 5.6 22.2 3.6 29.6 6.4 Z", ey: 18.6 },
+        square: { d: "M9.6 4 H26.4 C29.6 4 32 6.4 32 9.6 V26.4 C32 29.6 29.6 32 26.4 32 H9.6 C6.4 32 4 29.6 4 26.4 V9.6 C4 6.4 6.4 4 9.6 4 Z", ey: 18 },
+        sparkle: { d: "M18 2.4 C20 11 25 16 33.6 18 C25 20 20 25 18 33.6 C16 25 11 20 2.4 18 C11 16 16 11 18 2.4 Z", ey: 18 },
+        clover: { d: "M18 5.4 C21.8 5.4 24.4 7.8 24.6 11.4 C28.2 11.6 30.6 14.2 30.6 18 C30.6 21.8 28.2 24.4 24.6 24.6 C24.4 28.2 21.8 30.6 18 30.6 C14.2 30.6 11.6 28.2 11.4 24.6 C7.8 24.4 5.4 21.8 5.4 18 C5.4 14.2 7.8 11.6 11.4 11.4 C11.6 7.8 14.2 5.4 18 5.4 Z", ey: 18 },
+        flower: { d: "M18 3.6 C21 3.6 23.2 5.6 23.6 8.2 C26.2 7.2 29.2 8.6 30.4 11.4 C31.6 14 30.4 17 28 18 C30.4 19 31.6 22 30.4 24.6 C29.2 27.4 26.2 28.8 23.6 27.8 C23.2 30.4 21 32.4 18 32.4 C15 32.4 12.8 30.4 12.4 27.8 C9.8 28.8 6.8 27.4 5.6 24.6 C4.4 22 5.6 19 8 18 C5.6 17 4.4 14 5.6 11.4 C6.8 8.6 9.8 7.2 12.4 8.2 C12.8 5.6 15 3.6 18 3.6 Z", ey: 18.2 },
+        heart: { d: "M18 31.6 C16.6 31.6 4.2 22.8 4.2 13.6 C4.2 8.4 8.2 4.8 12.8 4.8 C15.6 4.8 17.2 6.4 18 8 C18.8 6.4 20.4 4.8 23.2 4.8 C27.8 4.8 31.8 8.4 31.8 13.6 C31.8 22.8 19.4 31.6 18 31.6 Z", ey: 16.4 },
+        house: { d: "M18 3.6 C19.4 3.6 20.8 4.2 22 5.2 L30.8 12.8 C31.8 13.6 32.4 15 32.4 16.4 V27.4 C32.4 30.2 30.2 32.2 27.4 32.2 H8.6 C5.8 32.2 3.6 30.2 3.6 27.4 V16.4 C3.6 15 4.2 13.6 5.2 12.8 L14 5.2 C15.2 4.2 16.6 3.6 18 3.6 Z", ey: 20.4 },
+        star: { d: "M18 2.8 L22.4 11.6 L32 13 L25 19.8 L26.6 29.4 L18 24.8 L9.4 29.4 L11 19.8 L4 13 L13.6 11.6 Z", ey: 18.8 },
+        pumpkin: { d: "M18 4.6 C26.8 4.6 32.8 10.6 32.8 19 C32.8 26.8 27 31.8 18 31.8 C9 31.8 3.2 26.8 3.2 19 C3.2 10.6 9.2 4.6 18 4.6 Z", ey: 19 },
+        turkey: { d: "M18 4 C26.6 4 32.6 10.4 32.6 19.2 C32.6 27.4 26.4 32 18 32 C9.6 32 3.4 27.4 3.4 19.2 C3.4 10.4 9.4 4 18 4 Z", ey: 19 },
       };
 
       const state = {
@@ -1771,6 +2098,9 @@
         tab: "chat",
         sendMode: "ask",
         sending: false,
+        pendingFiles: [],
+        mcpMediaCache: new Map(),
+        lightboxItem: null,
         messagesByBot: new Map(),
         optimisticByBot: new Map(),
         lastMsgSig: "",
@@ -1828,8 +2158,17 @@
         jumpBottomBtn: document.getElementById("jumpBottomBtn"),
         composerCard: document.getElementById("composerCard"),
         computerTip: document.getElementById("computerTip"),
+        pendingAttachments: document.getElementById("pendingAttachments"),
+        fileInput: document.getElementById("fileInput"),
+        attachBtn: document.getElementById("attachBtn"),
         composerInput: document.getElementById("composerInput"),
         sendBtn: document.getElementById("sendBtn"),
+        lightbox: document.getElementById("lightbox"),
+        lightboxCap: document.getElementById("lightboxCap"),
+        lightboxDlBtn: document.getElementById("lightboxDlBtn"),
+        lightboxCloseBtn: document.getElementById("lightboxCloseBtn"),
+        lightboxStage: document.getElementById("lightboxStage"),
+        lightboxImg: document.getElementById("lightboxImg"),
         memLoadBtn: document.getElementById("memLoadBtn"),
         memRecallInput: document.getElementById("memRecallInput"),
         memRecallBtn: document.getElementById("memRecallBtn"),
@@ -2096,15 +2435,90 @@
         return chunks.join("") || "<p></p>";
       }
 
-      function avatarColor(bot) {
-        const raw = String(bot?.avatarColor || "").trim().toLowerCase();
-        if (AVATAR_COLORS[raw]) return AVATAR_COLORS[raw];
-        if (/^#[0-9a-f]{3,8}$/i.test(raw)) return raw;
-        const palette = ["#2563eb", "#7c3aed", "#059669", "#d97706", "#db2777", "#0891b2", "#4f46e5", "#475569"];
-        const seed = String(bot?.name || bot?.id || "G");
-        let hash = 0;
-        for (let i = 0; i < seed.length; i++) hash = ((hash << 5) - hash + seed.charCodeAt(i)) | 0;
-        return palette[Math.abs(hash) % palette.length];
+      function fnv1a32(str) {
+        let h = 2166136261;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return h >>> 0;
+      }
+
+      function mulberry32(seed) {
+        let t = seed >>> 0;
+        return () => {
+          t = (t + 1831565813) | 0;
+          let e = Math.imul(t ^ (t >>> 15), 1 | t);
+          e = (e + Math.imul(e ^ (e >>> 7), 61 | e)) ^ e;
+          return ((e ^ (e >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function resolveBotAppearance(bot) {
+        const id = String(bot?.id || bot?.name || "grok-bot");
+        let shape = String(bot?.avatarShape || "").trim();
+        if (!SHAPE_SPECS[shape]) {
+          let x = fnv1a32(id) | 0;
+          x = Math.imul(x ^ (x >>> 16), 73244475);
+          x = Math.imul(x ^ (x >>> 13), 3266489909);
+          const idx = ((x ^ (x >>> 16)) >>> 0) % DEFAULT_SHAPE_KEYS.length;
+          shape = DEFAULT_SHAPE_KEYS[idx] || "blob";
+        }
+        let color = String(bot?.avatarColor || "").trim().toLowerCase();
+        if (!OFFICIAL_GRADIENTS[color]) {
+          const mixed = (fnv1a32(id) ^ Math.imul(1, 2654435769)) >>> 0;
+          const rng = mulberry32((mixed ^ Math.imul(1, 2654435769)) >>> 0);
+          color = DEFAULT_COLOR_KEYS[Math.floor(rng() * DEFAULT_COLOR_KEYS.length)] || "blue";
+        }
+        return { shape, color };
+      }
+
+      let avatarSvgSeq = 1;
+      function buildCharacterSvg(bot) {
+        const { shape, color } = resolveBotAppearance(bot);
+        const spec = SHAPE_SPECS[shape] || SHAPE_SPECS.blob;
+        const grad = OFFICIAL_GRADIENTS[color] || OFFICIAL_GRADIENTS.blue;
+        const gid = `gb_av_${avatarSvgSeq++}`;
+        const ey = (spec.ey - 3.4).toFixed(2);
+        return `<svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">`
+          + `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1">`
+          + `<stop offset="0%" stop-color="${grad.lf}" style="stop-color:light-dark(${grad.lf},${grad.df})"/>`
+          + `<stop offset="100%" stop-color="${grad.lt}" style="stop-color:light-dark(${grad.lt},${grad.dt})"/>`
+          + `</linearGradient></defs>`
+          + `<path d="${spec.d}" fill="url(#${gid})"/>`
+          + `<rect x="12.7" y="${ey}" width="3.1" height="6.8" rx="1.55" fill="${grad.eyeL}" style="fill:light-dark(${grad.eyeL},${grad.eyeD})"/>`
+          + `<rect x="20.2" y="${ey}" width="3.1" height="6.8" rx="1.55" fill="${grad.eyeL}" style="fill:light-dark(${grad.eyeL},${grad.eyeD})"/>`
+          + `</svg>`;
+      }
+
+      function renderBotAvatar(container, bot) {
+        if (!container) return;
+        container.textContent = "";
+        container.style.background = "transparent";
+        if (bot?.kind === "team") {
+          const memberIds = Array.isArray(bot.memberAgentIds) ? bot.memberAgentIds : [];
+          const members = memberIds.map((id) => state.bots.find((b) => b.id === id)).filter(Boolean).slice(0, 4);
+          if (members.length) {
+            const grid = document.createElement("div");
+            grid.className = "avatar-team-grid";
+            for (const m of members) {
+              const cell = document.createElement("div");
+              cell.className = "mini-av";
+              cell.innerHTML = buildCharacterSvg(m);
+              grid.appendChild(cell);
+            }
+            container.appendChild(grid);
+            return;
+          }
+          container.innerHTML = `<svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">`
+            + `<rect x="2" y="2" width="32" height="32" rx="10" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.5"/>`
+            + `<circle cx="13.5" cy="14" r="3.4" fill="var(--fg)"/><circle cx="22.5" cy="14" r="3.4" fill="var(--muted)"/>`
+            + `<path d="M8.5 26.5c.8-3.8 3.2-5.5 5-5.5s4.2 1.7 5 5.5" stroke="var(--fg)" stroke-width="2" fill="none" stroke-linecap="round"/>`
+            + `<path d="M19.5 26.5c.6-2.8 2.1-4.3 3.5-4.3s3.2 1.5 3.8 4.3" stroke="var(--muted)" stroke-width="2" fill="none" stroke-linecap="round"/>`
+            + `</svg>`;
+          return;
+        }
+        container.innerHTML = buildCharacterSvg(bot);
       }
 
       function formatTime(ms) {
@@ -2401,8 +2815,10 @@
         const bot = currentBot();
         const ready = Boolean(bot && state.authOk === true);
         el.composerInput.disabled = !ready;
+        el.attachBtn.disabled = !ready || state.sending;
         const hasText = Boolean(el.composerInput.value.trim());
-        el.sendBtn.disabled = !ready || state.sending || !hasText;
+        const hasFiles = state.pendingFiles.length > 0;
+        el.sendBtn.disabled = !ready || state.sending || (!hasText && !hasFiles);
       }
 
       function updateStatusUi() {
@@ -2482,8 +2898,7 @@
 
           const av = document.createElement("div");
           av.className = "avatar";
-          av.style.background = avatarColor(bot);
-          av.textContent = (bot.name || "G").slice(0, 1).toUpperCase();
+          renderBotAvatar(av, bot);
 
           const meta = document.createElement("div");
           meta.className = "bot-meta";
@@ -2524,10 +2939,220 @@
 
       function computeMessagesSignature(botId, all, waitObj) {
         const tail = all.length ? all[all.length - 1] : null;
+        const mediaCount = all.reduce((n, m) => n + (m.images?.length || 0) + (m.attachments?.length || 0), 0);
         const waitPart = waitObj && waitObj.botId === botId
           ? `${waitObj.waitId}|${waitObj.note}|${waitObj.repliesLen || 0}`
           : "none";
-        return `${botId}|${all.length}|${tail ? `${tail.role}:${tail.seq || ""}:${tail.timestampMs || ""}:${(tail.text || "").length}` : "empty"}|${waitPart}`;
+        return `${botId}|${all.length}|${mediaCount}|${tail ? `${tail.role}:${tail.seq || ""}:${tail.timestampMs || ""}:${(tail.text || "").length}` : "empty"}|${waitPart}`;
+      }
+
+      function formatFileSize(bytes) {
+        const n = Number(bytes || 0);
+        if (!n) return "";
+        if (n < 1024) return `${n} B`;
+        if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+        return `${(n / 1024 / 1024).toFixed(1)} MB`;
+      }
+
+      function buildAttachmentUrl(botId, att, download = false) {
+        if (att._localUrl) return att._localUrl;
+        if (!att.path || state.mode !== "http") return "";
+        const qs = new URLSearchParams({
+          bot: botId,
+          path: att.path,
+          name: att.fileName || "attachment",
+        });
+        if (download) qs.set("download", "1");
+        return `${state.httpBase}/attachment?${qs.toString()}`;
+      }
+
+      async function resolveMcpPreview(botId, att, imgEl) {
+        if (!att.path) return;
+        const key = `${botId}|${att.path}`;
+        if (state.mcpMediaCache.has(key)) {
+          imgEl.src = state.mcpMediaCache.get(key);
+          return;
+        }
+        try {
+          const res = await callTool("grok_bot_attachment_download", {
+            bot: botId,
+            path: att.path,
+            inlineBase64: true,
+          });
+          if (res?.dataUrl) {
+            state.mcpMediaCache.set(key, res.dataUrl);
+            if (imgEl.isConnected) imgEl.src = res.dataUrl;
+          }
+        } catch {}
+      }
+
+      async function downloadAttachment(botId, att) {
+        const url = buildAttachmentUrl(botId, att, true);
+        if (url) {
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = att.fileName || "attachment";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          return;
+        }
+        if (!att.path) return;
+        try {
+          showToast("正在保存附件到本机…");
+          const res = await callTool("grok_bot_attachment_download", {
+            bot: botId,
+            path: att.path,
+          });
+          showToast(res?.savedPath ? `已保存到 ${res.savedPath}` : "已保存到本机临时目录");
+        } catch (err) {
+          showError(err.message || String(err));
+        }
+      }
+
+      function openLightbox(botId, att, srcUrl) {
+        state.lightboxItem = { botId, att };
+        el.lightboxImg.src = srcUrl;
+        el.lightboxImg.alt = att.alt || att.fileName || "";
+        el.lightboxCap.textContent = att.alt || att.fileName || "图片预览";
+        el.lightbox.hidden = false;
+        el.lightboxCloseBtn.focus();
+      }
+
+      function closeLightbox() {
+        if (el.lightbox.hidden) return;
+        el.lightbox.hidden = true;
+        el.lightboxImg.src = "";
+        state.lightboxItem = null;
+      }
+
+      function fileExtLabel(name) {
+        const clean = String(name || "").split("?")[0];
+        const dot = clean.lastIndexOf(".");
+        return dot >= 0 ? clean.slice(dot + 1, dot + 6).toUpperCase() : "FILE";
+      }
+
+      function renderMediaAttachments(container, bot, msg) {
+        const rawImgs = Array.isArray(msg.images) ? msg.images : [];
+        const rawAtts = Array.isArray(msg.attachments) ? msg.attachments : [];
+        const images = [...rawImgs, ...rawAtts.filter((a) => a.isImage)];
+        const videos = rawAtts.filter((a) => !a.isImage && a.isVideo);
+        const audios = rawAtts.filter((a) => !a.isImage && a.isAudio);
+        const files = rawAtts.filter((a) => !a.isImage && !a.isVideo && !a.isAudio);
+        if (!images.length && !videos.length && !audios.length && !files.length) return false;
+
+        const mediaWrap = document.createElement("div");
+        mediaWrap.className = "msg-media";
+
+        if (images.length) {
+          const grid = document.createElement("div");
+          grid.className = `msg-images${images.length === 1 ? " single" : ""}`;
+          for (const imgItem of images) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "msg-img-btn";
+            btn.title = imgItem.alt || imgItem.fileName || "点击查看大图";
+            const img = document.createElement("img");
+            img.loading = "lazy";
+            img.alt = imgItem.alt || imgItem.fileName || "图片";
+            const url = buildAttachmentUrl(bot.id, imgItem, false);
+            if (url) img.src = url;
+            else if (state.mode === "mcp") void resolveMcpPreview(bot.id, imgItem, img);
+            btn.appendChild(img);
+            if (imgItem.alt && images.length === 1) {
+              const cap = document.createElement("div");
+              cap.className = "msg-img-cap";
+              cap.textContent = imgItem.alt;
+              btn.appendChild(cap);
+            }
+            btn.addEventListener("click", () => {
+              const viewUrl = img.currentSrc || img.src || url;
+              if (viewUrl) openLightbox(bot.id, imgItem, viewUrl);
+            });
+            grid.appendChild(btn);
+          }
+          mediaWrap.appendChild(grid);
+        }
+
+        for (const vid of videos) {
+          const card = document.createElement("div");
+          card.className = "msg-video-card";
+          const url = buildAttachmentUrl(bot.id, vid, false);
+          if (url) {
+            const video = document.createElement("video");
+            video.controls = true;
+            video.preload = "metadata";
+            video.src = url;
+            card.appendChild(video);
+          }
+          const bar = document.createElement("div");
+          bar.className = "file-card";
+          bar.style.border = "0";
+          bar.style.borderRadius = "0";
+          bar.style.maxWidth = "none";
+          bar.innerHTML = `<span class="file-ext">${escHtml(fileExtLabel(vid.fileName))}</span>`
+            + `<div class="file-info"><div class="file-name">${escHtml(vid.fileName || "视频")}</div>`
+            + `<div class="file-meta">${escHtml(vid.alt || "视频文件")}</div></div>`;
+          const dl = document.createElement("button");
+          dl.type = "button";
+          dl.className = "file-dl-btn";
+          dl.textContent = "下载";
+          dl.addEventListener("click", () => downloadAttachment(bot.id, vid));
+          bar.appendChild(dl);
+          card.appendChild(bar);
+          mediaWrap.appendChild(card);
+        }
+
+        for (const aud of audios) {
+          const card = document.createElement("div");
+          card.className = "msg-audio-card";
+          const url = buildAttachmentUrl(bot.id, aud, false);
+          if (url) {
+            const audio = document.createElement("audio");
+            audio.controls = true;
+            audio.src = url;
+            card.appendChild(audio);
+          }
+          const row = document.createElement("div");
+          row.className = "mem-head";
+          const name = document.createElement("span");
+          name.textContent = aud.fileName || "音频";
+          const dl = document.createElement("button");
+          dl.type = "button";
+          dl.className = "file-dl-btn";
+          dl.textContent = "下载";
+          dl.addEventListener("click", () => downloadAttachment(bot.id, aud));
+          row.append(name, dl);
+          card.appendChild(row);
+          mediaWrap.appendChild(card);
+        }
+
+        for (const f of files) {
+          const card = document.createElement("div");
+          card.className = "file-card";
+          const ext = document.createElement("span");
+          ext.className = "file-ext";
+          ext.textContent = fileExtLabel(f.fileName);
+          const info = document.createElement("div");
+          info.className = "file-info";
+          const fname = document.createElement("div");
+          fname.className = "file-name";
+          fname.textContent = f.fileName || "文件";
+          const meta = document.createElement("div");
+          meta.className = "file-meta";
+          meta.textContent = f.alt || f.sourcePath || (f.size ? formatFileSize(f.size) : "附件");
+          info.append(fname, meta);
+          const dl = document.createElement("button");
+          dl.type = "button";
+          dl.className = "file-dl-btn";
+          dl.textContent = "下载";
+          dl.addEventListener("click", () => downloadAttachment(bot.id, f));
+          card.append(ext, info, dl);
+          mediaWrap.appendChild(card);
+        }
+
+        container.appendChild(mediaWrap);
+        return true;
       }
 
       function isNearBottom(node, threshold = 64) {
@@ -2626,11 +3251,18 @@
           }
 
           const bubble = document.createElement("div");
+          const hasText = Boolean(msg.text && msg.text.trim());
           bubble.className = "bubble";
-          bubble.innerHTML = renderMarkdownSafe(msg.text);
+          if (hasText) {
+            bubble.innerHTML = renderMarkdownSafe(msg.text);
+          }
+          const hasMedia = renderMediaAttachments(bubble, bot, msg);
+          if (!hasText && hasMedia) {
+            bubble.classList.add("media-only");
+          }
           row.appendChild(bubble);
 
-          if (msg.role === "bot" && !msg.isProgress) {
+          if (msg.role === "bot" && !msg.isProgress && hasText) {
             const actions = document.createElement("div");
             actions.className = "msg-actions";
             const copyBtn = document.createElement("button");
@@ -2753,8 +3385,7 @@
         el.emptyMain.hidden = true;
         el.chatSection.hidden = false;
 
-        el.chatAvatar.style.background = avatarColor(bot);
-        el.chatAvatar.textContent = (bot.name || "G").slice(0, 1).toUpperCase();
+        renderBotAvatar(el.chatAvatar, bot);
         el.chatName.textContent = bot.name;
         el.chatKindBadge.hidden = bot.kind !== "team";
         const cleanDesc = String(bot.description || "").replace(/\s+/g, " ").trim();
@@ -3153,7 +3784,12 @@
             active.repliesLen = job.replies?.length || 0;
             if (job.replies?.length) {
               state.optimisticByBot.set(active.botId, [
-                { role: "user", text: active.sentText, timestampMs: active.sentAt },
+                {
+                  role: "user",
+                  text: active.sentText,
+                  attachments: active.sentAttachments || [],
+                  timestampMs: active.sentAt,
+                },
                 ...job.replies.map((r) => ({ role: "bot", text: r, timestampMs: Date.now() })),
               ]);
             }
@@ -3181,26 +3817,188 @@
         ta.style.height = `${Math.min(ta.scrollHeight, 180)}px`;
       }
 
+      let pendingSeq = 1;
+      function renderPendingFiles() {
+        const list = state.pendingFiles;
+        el.pendingAttachments.innerHTML = "";
+        el.pendingAttachments.hidden = list.length === 0;
+        for (const item of list) {
+          const chip = document.createElement("div");
+          chip.className = `pending-chip${item.isImage ? " is-img" : ""}`;
+          if (item.isImage && item.previewUrl) {
+            const img = document.createElement("img");
+            img.className = "pending-thumb";
+            img.src = item.previewUrl;
+            img.alt = item.name;
+            chip.appendChild(img);
+          } else {
+            const ext = document.createElement("span");
+            ext.className = "file-ext";
+            ext.style.width = "28px";
+            ext.style.height = "28px";
+            ext.textContent = fileExtLabel(item.name);
+            const info = document.createElement("div");
+            info.style.minWidth = "0";
+            const name = document.createElement("div");
+            name.className = "pending-name";
+            name.textContent = item.name;
+            const size = document.createElement("div");
+            size.className = "pending-size num";
+            size.textContent = item.uploading ? "上传中…" : formatFileSize(item.size);
+            info.append(name, size);
+            chip.append(ext, info);
+          }
+          const rm = document.createElement("button");
+          rm.type = "button";
+          rm.className = "pending-remove";
+          rm.textContent = "×";
+          rm.title = `移除 ${item.name}`;
+          rm.setAttribute("aria-label", `移除 ${item.name}`);
+          rm.dataset.removePending = item.id;
+          chip.appendChild(rm);
+          el.pendingAttachments.appendChild(chip);
+        }
+        updateComposerState();
+      }
+
+      function addPendingFiles(fileList) {
+        const files = Array.from(fileList || []);
+        if (!files.length) return;
+        for (const file of files) {
+          if (file.size === 0) {
+            showToast(`跳过空文件：${file.name}`);
+            continue;
+          }
+          if (file.size > 25 * 1024 * 1024) {
+            showError(`「${file.name}」超过单文件 25 MiB 限制`);
+            continue;
+          }
+          const isImage = /^image\//i.test(file.type) && file.type !== "image/svg+xml";
+          const previewUrl = isImage ? URL.createObjectURL(file) : "";
+          state.pendingFiles.push({
+            id: `pf_${pendingSeq++}`,
+            file,
+            name: file.name || "attachment",
+            size: file.size,
+            isImage,
+            previewUrl,
+            uploading: false,
+          });
+        }
+        renderPendingFiles();
+      }
+
+      function removePendingFile(id) {
+        const idx = state.pendingFiles.findIndex((f) => f.id === id);
+        if (idx < 0) return;
+        const [removed] = state.pendingFiles.splice(idx, 1);
+        if (removed?.previewUrl) {
+          try { URL.revokeObjectURL(removed.previewUrl); } catch {}
+        }
+        renderPendingFiles();
+      }
+
+      function clearPendingFiles(revoke = true) {
+        if (revoke) {
+          for (const item of state.pendingFiles) {
+            if (item.previewUrl) {
+              try { URL.revokeObjectURL(item.previewUrl); } catch {}
+            }
+          }
+        }
+        state.pendingFiles = [];
+        renderPendingFiles();
+      }
+
+      function fileToBase64(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const s = String(reader.result || "");
+            const idx = s.indexOf("base64,");
+            resolve(idx >= 0 ? s.slice(idx + 7) : s);
+          };
+          reader.onerror = () => reject(new Error(`读取文件失败：${file.name}`));
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function uploadOnePendingFile(botId, item) {
+        item.uploading = true;
+        renderPendingFiles();
+        if (state.mode === "http") {
+          const qs = new URLSearchParams({ bot: botId, name: item.name });
+          const res = await fetch(`${state.httpBase}/upload?${qs.toString()}`, {
+            method: "POST",
+            headers: { "content-type": item.file.type || "application/octet-stream" },
+            body: item.file,
+          });
+          const data = await res.json();
+          if (!res.ok || data?.ok === false) {
+            throw new Error(data?.error || `上传失败（HTTP ${res.status}）`);
+          }
+          return data.attachment;
+        }
+        if (item.size > 10 * 1024 * 1024) {
+          throw new Error(`「${item.name}」超过 MCP 面板 10 MiB 上限，请通过 Web UI 发送`);
+        }
+        const dataBase64 = await fileToBase64(item.file);
+        return await callTool("grok_bot_attachment_upload", {
+          bot: botId,
+          fileName: item.name,
+          dataBase64,
+        });
+      }
+
       async function sendCurrentMessage() {
         const bot = currentBot();
         const text = el.composerInput.value.trim();
-        if (!bot || !text || state.sending) return;
+        const hasFiles = state.pendingFiles.length > 0;
+        if (!bot || (!text && !hasFiles) || state.sending) return;
+        if (state.sendMode === "computer" && !text) {
+          showError("云端电脑任务需要填写任务描述文字");
+          return;
+        }
         state.sending = true;
         updateComposerState();
         showError("");
         try {
+          const uploaded = [];
+          const localPreviews = [];
+          for (const item of state.pendingFiles) {
+            const att = await uploadOnePendingFile(bot.id, item);
+            uploaded.push({ path: att.path, name: att.name });
+            localPreviews.push({
+              path: att.path,
+              fileName: att.name,
+              size: att.size,
+              mime: att.mime,
+              isImage: item.isImage,
+              isVideo: /^video\//i.test(att.mime || ""),
+              isAudio: /^audio\//i.test(att.mime || ""),
+              _localUrl: item.previewUrl || "",
+            });
+          }
+
           const toolName = state.sendMode === "computer" ? "grok_bot_computer" : "grok_bot_ask";
           const args = state.sendMode === "computer"
-            ? { bot: bot.id, task: text }
-            : { bot: bot.id, text };
+            ? { bot: bot.id, task: text, ...(uploaded.length ? { attachments: uploaded } : {}) }
+            : { bot: bot.id, text, ...(uploaded.length ? { attachments: uploaded } : {}) };
           const job = await callTool(toolName, args);
           el.composerInput.value = "";
           autoResizeComposer();
-          state.optimisticByBot.set(bot.id, [{ role: "user", text, timestampMs: Date.now() }]);
+          clearPendingFiles(false);
+          state.optimisticByBot.set(bot.id, [{
+            role: "user",
+            text,
+            attachments: localPreviews,
+            timestampMs: Date.now(),
+          }]);
           state.activeWait = {
             waitId: job.waitId,
             botId: bot.id,
             sentText: text,
+            sentAttachments: localPreviews,
             sentAt: Date.now(),
             note: job.note || "已发送，等待回复…",
             repliesLen: 0,
@@ -3211,6 +4009,8 @@
           elapsedTimer = setInterval(updateTypingElapsed, 1000);
           waitTimer = setTimeout(pollWaitOnce, 1800);
         } catch (err) {
+          for (const item of state.pendingFiles) item.uploading = false;
+          renderPendingFiles();
           showError(err.message || String(err));
         } finally {
           state.sending = false;
@@ -3436,6 +4236,69 @@
           : "向 Grok Bot 发一句话…";
       });
 
+      el.attachBtn.addEventListener("click", () => {
+        el.fileInput.click();
+      });
+
+      el.fileInput.addEventListener("change", () => {
+        if (el.fileInput.files?.length) addPendingFiles(el.fileInput.files);
+        el.fileInput.value = "";
+      });
+
+      el.pendingAttachments.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-remove-pending]");
+        if (!btn) return;
+        removePendingFile(btn.dataset.removePending);
+      });
+
+      el.composerInput.addEventListener("paste", (e) => {
+        const items = e.clipboardData?.items;
+        if (!items?.length) return;
+        const files = [];
+        for (const it of items) {
+          if (it.kind === "file") {
+            const f = it.getAsFile();
+            if (f) files.push(f);
+          }
+        }
+        if (files.length) {
+          e.preventDefault();
+          addPendingFiles(files);
+        }
+      });
+
+      let dragDepth = 0;
+      el.composerCard.addEventListener("dragenter", (e) => {
+        if (!e.dataTransfer?.types?.includes("Files")) return;
+        e.preventDefault();
+        dragDepth++;
+        el.composerCard.classList.add("drag-over");
+      });
+      el.composerCard.addEventListener("dragover", (e) => {
+        if (!e.dataTransfer?.types?.includes("Files")) return;
+        e.preventDefault();
+      });
+      el.composerCard.addEventListener("dragleave", () => {
+        dragDepth = Math.max(0, dragDepth - 1);
+        if (dragDepth === 0) el.composerCard.classList.remove("drag-over");
+      });
+      el.composerCard.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dragDepth = 0;
+        el.composerCard.classList.remove("drag-over");
+        if (e.dataTransfer?.files?.length) addPendingFiles(e.dataTransfer.files);
+      });
+
+      el.lightboxCloseBtn.addEventListener("click", closeLightbox);
+      el.lightboxStage.addEventListener("click", (e) => {
+        if (e.target === el.lightboxStage) closeLightbox();
+      });
+      el.lightboxDlBtn.addEventListener("click", () => {
+        if (state.lightboxItem) {
+          downloadAttachment(state.lightboxItem.botId, state.lightboxItem.att);
+        }
+      });
+
       el.composerInput.addEventListener("input", () => {
         autoResizeComposer();
         updateComposerState();
@@ -3591,6 +4454,10 @@
 
       // 全局快捷键
       document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !el.lightbox.hidden) {
+          closeLightbox();
+          return;
+        }
         if (e.key === "Escape" && !el.confirmModal.hidden) {
           closeConfirmModal(false);
           return;

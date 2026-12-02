@@ -8,9 +8,9 @@ import vm from 'node:vm'
 import { fileURLToPath } from 'node:url'
 import { publicScanLocalAgents, toggleAgentIntegration, toggleAllDetectedAgents } from '../lib/agents.js'
 import { registerDshWebRoutes } from '../lib/dsh-web.js'
-import { listBots, listSessionMessages, resolveBot } from '../lib/host.js'
+import { listBots, listSessionMessages, normalizeAttachmentPath, resolveBot } from '../lib/host.js'
 import { listJobsForBot, openJob, showJob } from '../lib/inbox.js'
-import { UI_PANEL_MIME, UI_PANEL_URI } from '../lib/tools.js'
+import { createToolRegistry, UI_PANEL_MIME, UI_PANEL_URI } from '../lib/tools.js'
 import { startWebServer } from '../lib/web-server.js'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -52,6 +52,7 @@ test('listBots, resolveBot, listSessionMessages and inbox job filtering', async 
       name: 'AlphaBot',
       kind: 'GROK_BOT_AGENT_KIND_USER',
       description: 'First bot',
+      avatarShape: 'wedge',
       avatarColor: '#111111',
       updatedAtMs: '1000',
       createdAtMs: '500',
@@ -62,6 +63,7 @@ test('listBots, resolveBot, listSessionMessages and inbox job filtering', async 
       name: 'SecTeam',
       kind: 'GROK_BOT_AGENT_KIND_ROOM',
       description: 'Team room',
+      memberAgentIds: ['uuid-old'],
       updatedAtMs: '2000',
       createdAtMs: '600',
     },
@@ -69,7 +71,9 @@ test('listBots, resolveBot, listSessionMessages and inbox job filtering', async 
   const sampleEntries = [
     { seq: '1', body: encodeEntry({ kind: 'message', role: 'user', content: 'hi', timestampMs: 100 }) },
     { seq: '2', body: encodeEntry({ kind: 'send-message', message: { content: '正在处理' }, timestampMs: 200 }) },
-    { seq: '3', body: encodeEntry({ kind: 'send-message', message: { content: 'A'.repeat(2000) }, timestampMs: 300 }) },
+    { seq: '3', body: encodeEntry({ kind: 'send-message', message: { type: 'text', content: 'A'.repeat(2000), images: [{ url: 'file:///home/box/agent-data/agents/uuid-old/assets/pic.png', alt: '截图' }] }, timestampMs: 300 }) },
+    { seq: '4', body: encodeEntry({ kind: 'send-message', message: { type: 'attachment', url: 'file:///home/box/agent-data/agents/uuid-old/assets/report.html', file_name: 'report.html' }, timestampMs: 400 }) },
+    { seq: '5', body: encodeEntry({ kind: 'user-attachment', file_path: '/home/box/agent-data/agents/uuid-old/uploads/in.jpg', file_name: 'in.jpg', timestampMs: 500 }) },
   ]
 
   globalThis.fetch = async (url) => {
@@ -87,21 +91,33 @@ test('listBots, resolveBot, listSessionMessages and inbox job filtering', async 
     assert.equal(bots.length, 2)
     assert.equal(bots[0].id, 'uuid-team')
     assert.equal(bots[0].kind, 'team')
+    assert.deepEqual(bots[0].memberAgentIds, ['uuid-old'])
     assert.equal(bots[1].id, 'uuid-old')
     assert.equal(bots[1].shortId, 'b_old')
+    assert.equal(bots[1].avatarShape, 'wedge')
     assert.equal(bots[1].description, 'First bot')
 
     assert.equal(resolveBot(bots, 'b_old').id, 'uuid-old')
     assert.equal(resolveBot(bots, 'alphabot').id, 'uuid-old')
     assert.throws(() => resolveBot(bots, 'missing'), /没有找到/)
 
+    assert.equal(normalizeAttachmentPath('file:///home/box/agent-data/agents/a/x.png'), '/home/box/agent-data/agents/a/x.png')
+    assert.throws(() => normalizeAttachmentPath('/etc/passwd'), /不支持的附件路径/)
+    assert.throws(() => normalizeAttachmentPath('/home/box/agent-data/../secret'), /不支持的附件路径/)
+
     const fullMsgs = await listSessionMessages(auth, 'uuid-old', { limit: 10 })
-    assert.equal(fullMsgs.length, 3)
+    assert.equal(fullMsgs.length, 5)
     assert.equal(fullMsgs[1].isProgress, true)
     assert.equal(fullMsgs[2].text.length, 2000)
+    assert.equal(fullMsgs[2].images[0].isImage, true)
+    assert.equal(fullMsgs[2].images[0].path, '/home/box/agent-data/agents/uuid-old/assets/pic.png')
+    assert.equal(fullMsgs[3].role, 'bot')
+    assert.equal(fullMsgs[3].attachments[0].fileName, 'report.html')
+    assert.equal(fullMsgs[4].role, 'user')
+    assert.equal(fullMsgs[4].attachments[0].isImage, true)
 
     const deltaMsgs = await listSessionMessages(auth, 'uuid-old', { afterSeq: 2, maxChars: 100 })
-    assert.equal(deltaMsgs.length, 1)
+    assert.equal(deltaMsgs.length, 3)
     assert.equal(deltaMsgs[0].seq, 3)
     assert.equal(deltaMsgs[0].text.length, 101)
 
@@ -314,7 +330,7 @@ test('mcp-server supports NDJSON, 16 tools, MCP Apps UI resource and prompts', a
   assert.equal(byId.get(1).result.protocolVersion, '2026-01-26')
 
   const tools = byId.get(2).result.tools
-  assert.equal(tools.length, 16)
+  assert.equal(tools.length, 18)
   const panelTool = tools.find((t) => t.name === 'grok_bot_panel')
   assert.equal(panelTool._meta.ui.resourceUri, UI_PANEL_URI)
   const scanTool = tools.find((t) => t.name === 'grok_bot_agents_scan')
@@ -386,6 +402,18 @@ test('web-server serves panel HTML, Streamable HTTP MCP, agent endpoints and Ori
       loadAuth: () => ({ accessToken: 't', machineId: 'm', clientVersion: '0.78.1' }),
       listBots: async () => [{ id: 'bot-1', shortId: 'b1', name: 'DemoBot', kind: 'bot', description: 'demo' }],
       listSessionMessages: async () => [],
+      readAttachmentBytes: async (_auth, { path }) => ({
+        path,
+        buffer: Buffer.from(path.endsWith('.html') ? '<h1>hi</h1>' : 'PNGDATA'),
+        mime: path.endsWith('.html') ? 'text/html; charset=utf-8' : 'image/png',
+        totalSize: 7,
+      }),
+      uploadAttachmentBuffer: async (_auth, { fileName, buffer }) => ({
+        path: `/home/box/agent-data/agents/bot-1/uploads/${fileName}`,
+        name: fileName,
+        size: buffer.length,
+        mime: 'image/png',
+      }),
       scanLocalAgents: buildMockScan,
       toggleAgentIntegration: (id, enabled) => {
         mockConnected = Boolean(enabled)
@@ -413,7 +441,34 @@ test('web-server serves panel HTML, Streamable HTTP MCP, agent endpoints and Ori
     })
     assert.equal(mcpRes.status, 200)
     const mcpDoc = await mcpRes.json()
-    assert.equal(mcpDoc.result.tools.length, 16)
+    assert.equal(mcpDoc.result.tools.length, 18)
+
+    const pngRes = await fetch(`${handle.url}/api/attachment?bot=bot-1&path=${encodeURIComponent('/home/box/agent-data/agents/bot-1/assets/a.png')}&name=a.png`)
+    assert.equal(pngRes.status, 200)
+    assert.equal(pngRes.headers.get('content-type'), 'image/png')
+    assert.match(pngRes.headers.get('content-disposition'), /^inline;/)
+    assert.equal(pngRes.headers.get('x-content-type-options'), 'nosniff')
+
+    const htmlAttRes = await fetch(`${handle.url}/api/attachment?bot=bot-1&path=${encodeURIComponent('/home/box/agent-data/agents/bot-1/assets/a.html')}&name=a.html`)
+    assert.equal(htmlAttRes.status, 200)
+    assert.match(htmlAttRes.headers.get('content-disposition'), /^attachment;/)
+    assert.equal(htmlAttRes.headers.get('content-security-policy'), 'sandbox')
+
+    const upRes = await fetch(`${handle.url}/api/upload?bot=bot-1&name=pic.png`, {
+      method: 'POST',
+      headers: { 'content-type': 'image/png' },
+      body: Buffer.from('hello-png'),
+    })
+    assert.equal(upRes.status, 200)
+    const upDoc = await upRes.json()
+    assert.equal(upDoc.attachment.path, '/home/box/agent-data/agents/bot-1/uploads/pic.png')
+
+    const evilUp = await fetch(`${handle.url}/api/upload?bot=bot-1&name=pic.png`, {
+      method: 'POST',
+      headers: { origin: 'https://evil.example' },
+      body: Buffer.from('x'),
+    })
+    assert.equal(evilUp.status, 403)
 
     const agentsRes = await fetch(`${handle.url}/api/agents`)
     assert.equal(agentsRes.status, 200)
@@ -509,6 +564,8 @@ test('DSH web routes (including /grok-bot/api/agents) and client slots register 
   assert.equal(routes.has('/grok-bot/api/status'), true)
   assert.equal(routes.has('/grok-bot/api/agents'), true)
   assert.equal(routes.has('/grok-bot/api/agents/toggle'), true)
+  assert.equal(routes.has('/grok-bot/api/attachment'), true)
+  assert.equal(routes.has('/grok-bot/api/upload'), true)
 
   let uiHtml = ''
   routes.get('/grok-bot/ui').handler({}, {
@@ -577,4 +634,62 @@ test('DSH web routes (including /grok-bot/api/agents) and client slots register 
   const iframeVnode = mainVnode.children.find((c) => c && c.type === 'iframe')
   assert.ok(iframeVnode, 'DSH main workbench should render embedded iframe')
   assert.equal(iframeVnode.props.src, '/grok-bot/ui?embed=dsh')
+})
+
+test('attachment tools (download, upload, ask with files) work cleanly with mocks', async () => {
+  const sentCalls = []
+  const tempFile = join(tmpdir(), `grok-bot-test-${Date.now()}.png`)
+  writeFileSync(tempFile, Buffer.from('FAKEPNG'))
+  try {
+    const reg = createToolRegistry({
+      loadAuth: () => ({ accessToken: 't', machineId: 'm', clientVersion: '0.78.1' }),
+      listBots: async () => [{ id: 'bot-1', name: 'DemoBot', kind: 'bot' }],
+      readAttachmentBytes: async (_auth, { path }) => ({
+        path,
+        buffer: Buffer.from('IMG'),
+        mime: 'image/png',
+        totalSize: 3,
+      }),
+      uploadAttachmentBuffer: async (_auth, { fileName, buffer }) => ({
+        path: `/home/box/agent-data/agents/bot-1/uploads/${fileName}`,
+        name: fileName,
+        size: buffer.length,
+        mime: 'image/png',
+      }),
+      uploadLocalFile: async (_auth, { filePath }) => ({
+        path: `/home/box/agent-data/agents/bot-1/uploads/${filePath.split('/').pop()}`,
+        name: filePath.split('/').pop(),
+        size: 7,
+        mime: 'image/png',
+      }),
+      enqueue: async (_auth, bot, text, _timeout, _ready, _settle, _finish, options) => {
+        sentCalls.push({ bot: bot.id, text, attachments: options?.attachments || [] })
+        return { status: 'pending', waitId: 'w-att-1' }
+      },
+    })
+
+    const dlInline = await reg.callTool('grok_bot_attachment_download', {
+      bot: 'DemoBot',
+      path: '/home/box/agent-data/agents/bot-1/assets/demo.png',
+      inlineBase64: true,
+    })
+    assert.equal(dlInline.dataUrl, 'data:image/png;base64,SU1H')
+
+    const up = await reg.callTool('grok_bot_attachment_upload', {
+      bot: 'DemoBot',
+      fileName: 'shot.png',
+      dataBase64: Buffer.from('SHOT').toString('base64'),
+    })
+    assert.equal(up.path, '/home/box/agent-data/agents/bot-1/uploads/shot.png')
+
+    const askRes = await reg.callTool('grok_bot_ask', {
+      bot: 'DemoBot',
+      text: '',
+      files: [tempFile],
+    })
+    assert.equal(askRes.waitId, 'w-att-1')
+    assert.equal(sentCalls[0].attachments.length, 1)
+  } finally {
+    rmSync(tempFile, { force: true })
+  }
 })

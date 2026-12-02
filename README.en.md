@@ -58,7 +58,7 @@ node bin/grok-bot.js enable claude
 node bin/grok-bot.js disable cursor
 ```
 
-Inside **DeepSeek Harness**, **ZCode**, and the **Web UI (`grok-bot ui`)**, the top navigation bar switches between **Sessions** and **Agent Manager**, with system/light/dark theme switching, keyboard navigation, grouped agent status, and confirmation dialogs for batch operations.
+Inside **DeepSeek Harness**, **ZCode**, and the **Web UI (`grok-bot ui`)**, the top navigation bar switches between **Sessions** and **Agent Manager**, featuring official 27-shape Grok Bot character avatars, system/light/dark theme switching, image lightbox & media playback, drag/paste file uploads, keyboard navigation, grouped agent status, and confirmation dialogs for batch operations.
 
 ## Quick Start (CLI & Session UI)
 
@@ -78,19 +78,21 @@ node bin/grok-bot.js history <bot-name-or-id> --limit 20
 node bin/grok-bot.js ask <bot-name-or-id> "Hello" --wait
 ```
 
-## Tools (16)
+## Tools (18)
 
 - `grok_bot_status` — Verify local Grok Bot auth, auth source, and bot/team counts.
 - `grok_bot_list` — List cloud bots and team rooms with description and timestamps.
 - `grok_bot_panel` — Open or refresh the interactive Bot List & Session UI (`startWeb: true` starts a local `127.0.0.1` web UI for CLI hosts).
-- `grok_bot_history` — Read recent messages from a bot or team room without sending a new message.
-- `grok_bot_session_messages` — App-only helper for full session transcripts and active waits.
+- `grok_bot_history` — Read recent messages (including images and file attachments) from a bot or team room without sending a new message.
+- `grok_bot_session_messages` — App-only helper for full session transcripts, media, and active waits.
 - `grok_bot_agents_scan` — Scan local agent tools, support levels, and current connection states.
 - `grok_bot_agent_toggle` — App-only toggle to enable or disable Grok Bot integration for an agent (or `all`).
-- `grok_bot_ask` — Send a message to a bot or team room (`waitId` by default, or `wait: true` to block until settled).
+- `grok_bot_ask` — Send a message and/or local `files` / `attachments` to a bot or team room (`waitId` by default, or `wait: true` to block until settled).
 - `grok_bot_ask_team` — Send one prompt to up to 8 bots concurrently.
 - `grok_bot_wait` — Poll background waits or list recent waits.
-- `grok_bot_computer` — Ask a bot to run a task on its own cloud computer.
+- `grok_bot_computer` — Ask a bot to run a task on its own cloud computer (optionally with `files` / `attachments`).
+- `grok_bot_attachment_download` — Download or preview cloud images/files from a bot conversation (`saveTo` local path or `inlineBase64`).
+- `grok_bot_attachment_upload` — App-only helper to upload local files/images to a bot.
 - `grok_bot_memory_recall` / `grok_bot_memory_list` / `grok_bot_memory_write` / `grok_bot_memory_forget` — Manage cloud memory.
 - `grok_bot_jailbreak` — Guided profile-instruction setup and SELFTEST after asking scope.
 

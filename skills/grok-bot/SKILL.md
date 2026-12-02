@@ -33,7 +33,8 @@ Bot 回复里的路径，指的是 Bot 自己电脑上的路径。不要在本�
 
 1. 先用 `grok_bot_status` 看登录通不通和登录来源。再用 `grok_bot_list` 看有哪些 Bot。`kind` 为 `team` 的是团队房间。
 2. 接着上次的话，先用 `grok_bot_history` 读最近对话，不要为了看记录再发一条新消息。
-3. 问一个 Bot，或问一个团队房间，用 `grok_bot_ask`。默认发完就返回 `waitId`，不要停在原地等 Bot；需要直接同步拿到结果时传 `wait: true`。同一句话分别问几个 Bot，用 `grok_bot_ask_team`，最多 8 个。
+3. 问一个 Bot，或问一个团队房间，用 `grok_bot_ask`（支持传 `files` 本机路径自动上传图片或文件）。默认发完就返回 `waitId`，不要停在原地等 Bot；需要直接同步拿到结果时传 `wait: true`。同一句话分别问几个 Bot，用 `grok_bot_ask_team`，最多 8 个。
+4. 若历史消息或 Bot 回复中包含图片或文件附件，调用 `grok_bot_attachment_download` 可将文件保存到本机路径进行查看。
 4. 用 `grok_bot_wait` 看 `waitId`。它马上返回。`pending` 说明还在后台收，先做别的事，过一会儿再查；这时 `replies` 里已有的消息也可以读。`done` 时 `replies` 是这一轮全部正式回复，按顺序读，`reply` 是拼起来的全文。不带 `waitId` 就列出最近的等待。
 5. 要它在自己的云端电脑上读文件或跑命令，用 `grok_bot_computer`。同样马上返回 `waitId`。文件仍在那台电脑上。
 6. 短进度，例如「正在汇总」「正在拉取」「正在处理」，不是最终结果，不会出现在 `replies` 里。
