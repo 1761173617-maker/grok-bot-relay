@@ -1,6 +1,6 @@
 {
   "name": "grok-bot",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Grok Bot Relay — Connect Grok Bot across Claude Code, DeepSeek Harness, Codex, ZCode, and Cursor. Browse bot lists, enter bot sessions, send tasks, and manage cloud memory.",
   "author": {
     "name": "Lniosy",

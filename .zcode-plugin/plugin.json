@@ -1,6 +1,6 @@
 {
   "name": "grok-bot",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Grok Bot Relay — Connect Grok Bot in ZCode: browse bot list in the side panel, enter bot chat sessions, send messages, and manage cloud memory.",
   "description_i18n": {
     "en": "Grok Bot Relay — Connect Grok Bot in ZCode: browse bot list in the side panel, enter bot chat sessions, send messages, and manage cloud memory.",

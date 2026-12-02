@@ -1,6 +1,6 @@
 {
   "name": "grok-bot",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Grok Bot Relay — Ask a Grok Bot from Codex, browse bot list and enter interactive bot sessions.",
   "author": {
     "name": "Lniosy",

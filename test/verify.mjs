@@ -340,6 +340,18 @@ test('mcp-server supports NDJSON, 16 tools, MCP Apps UI resource and prompts', a
   const toggleTool = tools.find((t) => t.name === 'grok_bot_agent_toggle')
   assert.deepEqual(toggleTool._meta.ui.visibility, ['app'])
 
+  for (const toolName of ['grok_bot_ask', 'grok_bot_computer']) {
+    const tool = tools.find((t) => t.name === toolName)
+    assert.ok(tool, `${toolName} should be listed in MCP tools`)
+    const items = tool.inputSchema?.properties?.attachments?.items
+    assert.equal(items?.type, 'object')
+    assert.equal(items?.additionalProperties, true)
+    assert.equal(items?.properties?.path?.type, 'string')
+    assert.equal(items?.properties?.name?.type, 'string')
+    assert.deepEqual(items?.required, ['path'])
+    assert.equal(Object.hasOwn(items?.properties?.path || {}, 'required'), false)
+  }
+
   const resources = byId.get(3).result.resources
   assert.equal(resources.some((r) => r.uri === UI_PANEL_URI && r.mimeType === UI_PANEL_MIME), true)
 
@@ -691,5 +703,51 @@ test('attachment tools (download, upload, ask with files) work cleanly with mock
     assert.equal(sentCalls[0].attachments.length, 1)
   } finally {
     rmSync(tempFile, { force: true })
+  }
+})
+
+test('all registered tool schemas satisfy DSH strict ParameterSchemaSpec rules', () => {
+  const reg = createToolRegistry()
+  assert.equal(reg.tools.length, 18)
+
+  function assertDshSchemaNode(node, path, { parameterProperty }) {
+    assert.ok(node && typeof node === 'object' && !Array.isArray(node), `${path} must be an object schema`)
+    if (parameterProperty) {
+      if (Object.hasOwn(node, 'required')) {
+        assert.equal(node.required, true, `${path}.required must be true when present`)
+      }
+    } else {
+      assert.equal(Object.hasOwn(node, 'required'), false, `${path} must not declare required on non-property schema`)
+    }
+
+    if (node.type === 'object') {
+      assert.equal(
+        typeof node.additionalProperties,
+        'boolean',
+        `${path}.additionalProperties must be explicitly true or false`
+      )
+      if (Object.hasOwn(node, 'properties')) {
+        assert.ok(node.properties && typeof node.properties === 'object' && !Array.isArray(node.properties), `${path}.properties must be a plain object`)
+        for (const [key, child] of Object.entries(node.properties)) {
+          assertDshSchemaNode(child, `${path}.properties.${key}`, { parameterProperty: true })
+        }
+      }
+    } else if (node.type === 'array' && Object.hasOwn(node, 'items')) {
+      assertDshSchemaNode(node.items, `${path}.items`, { parameterProperty: false })
+    }
+  }
+
+  for (const tool of reg.tools) {
+    assert.ok(tool.parameters && typeof tool.parameters === 'object' && !Array.isArray(tool.parameters), `${tool.name}.parameters must be an object`)
+    for (const [key, spec] of Object.entries(tool.parameters)) {
+      assertDshSchemaNode(spec, `${tool.name}.parameters.${key}`, { parameterProperty: true })
+    }
+    if (tool.output?.schema && tool.output.schema.type === 'object') {
+      assert.equal(
+        typeof tool.output.schema.additionalProperties,
+        'boolean',
+        `${tool.name}.output.schema.additionalProperties must be boolean`
+      )
+    }
   }
 })
