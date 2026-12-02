@@ -14,6 +14,7 @@ import { UI_PANEL_MIME, UI_PANEL_URI } from '../lib/tools.js'
 import { startWebServer } from '../lib/web-server.js'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const PKG = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'))
 
 function encodeEntry(obj) {
   return Buffer.from(JSON.stringify(obj), 'utf8').toString('base64')
@@ -336,6 +337,8 @@ test('mcp-server supports NDJSON, 16 tools, MCP Apps UI resource and prompts', a
   assert.equal(/<[^>]*style="[^"]*display\s*:[^"]*"[^>]*\bhidden\b/i.test(panelContent.text), false, 'inline display style must not coexist with hidden')
   assert.equal(panelContent.text.includes('botsWorkspace.style.display'), false)
   assert.equal(panelContent.text.includes('chatPane.style.display'), false)
+  assert.equal(panelContent.text.includes('__PANEL_APP_VERSION__'), false, 'panel.html version placeholder must be replaced')
+  assert.equal(panelContent.text.includes(PKG.version), true)
 
   assert.equal(byId.get(5).result.prompts.length, 3)
   assert.equal(byId.get(6).result.messages.length, 1)
@@ -395,6 +398,13 @@ test('web-server serves panel HTML, Streamable HTTP MCP, agent endpoints and Ori
     assert.equal(htmlRes.status, 200)
     const html = await htmlRes.text()
     assert.equal(html.includes('window.__GROK_BOT_HTTP_BASE__="/api";'), true)
+    assert.equal(html.includes(`window.__GROK_BOT_VERSION__=${JSON.stringify(PKG.version)};`), true)
+    assert.equal(html.includes('__PANEL_APP_VERSION__'), false)
+
+    const favRes = await fetch(`${handle.url}/favicon.ico`)
+    assert.equal(favRes.status, 200)
+    const favText = await favRes.text()
+    assert.equal(favText.includes('<svg'), true)
 
     const mcpRes = await fetch(`${handle.url}/mcp`, {
       method: 'POST',
@@ -562,4 +572,9 @@ test('DSH web routes (including /grok-bot/api/agents) and client slots register 
   const iconSlot = registeredSlots.find((s) => s.meta.name === 'sidebar.panellist')
   const iconVnode = iconSlot.comp({ size: 16 })
   assert.equal(iconVnode.type, 'svg')
+  const mainSlot = registeredSlots.find((s) => s.meta.name === 'main')
+  const mainVnode = mainSlot.comp({})
+  const iframeVnode = mainVnode.children.find((c) => c && c.type === 'iframe')
+  assert.ok(iframeVnode, 'DSH main workbench should render embedded iframe')
+  assert.equal(iframeVnode.props.src, '/grok-bot/ui?embed=dsh')
 })

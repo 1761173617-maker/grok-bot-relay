@@ -1,7 +1,7 @@
 {
   "name": "dsh-tool-grok-bot",
-  "version": "0.3.1",
-  "description": "Connect Grok Bot across DeepSeek Harness, Claude Code, Codex, ZCode, Cursor and any MCP/CLI agent, with interactive bot list and session UI.",
+  "version": "0.4.0",
+  "description": "Grok Bot Relay — Connect Grok Bot across DeepSeek Harness, Claude Code, Codex, ZCode, Cursor and any MCP/CLI agent, with interactive session UI and agent manager.",
   "type": "module",
   "main": "lib/index.js",
   "bin": {
@@ -49,7 +49,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Lniosy/dsh-tool-grok-bot.git"
+    "url": "git+https://github.com/Lniosy/grok-bot-relay.git"
   },
   "dsh": {
     "bundle": {

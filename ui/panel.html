@@ -4,41 +4,53 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <meta name="color-scheme" content="light dark" />
-  <title>Grok Bot</title>
+  <title>Grok Bot 中继</title>
   <script>/*__GROK_BOT_BOOT__*/</script>
   <style>
     :root {
       color-scheme: light dark;
-      --bg: var(--color-background-primary, light-dark(#ffffff, #141416));
-      --panel: var(--color-background-secondary, light-dark(#f7f7f9, #1b1b1f));
-      --surface: var(--color-background-tertiary, light-dark(#efeff2, #25252b));
-      --card: var(--color-background-primary, light-dark(#ffffff, #1f2025));
-      --hover: var(--color-background-ghost, light-dark(#e9eaef, #2b2c33));
-      --fg: var(--color-text-primary, light-dark(#18181b, #f4f4f5));
+      --bg: var(--color-background-primary, light-dark(#ffffff, #0e0e10));
+      --panel: var(--color-background-secondary, light-dark(#f8f8fa, #141417));
+      --surface: var(--color-background-tertiary, light-dark(#f1f1f4, #1c1c21));
+      --card: var(--color-background-primary, light-dark(#ffffff, #18181c));
+      --hover: var(--color-background-ghost, light-dark(#ebebf0, #232329));
+      --fg: var(--color-text-primary, light-dark(#111113, #f4f4f5));
       --muted: var(--color-text-secondary, light-dark(#52525b, #a1a1aa));
       --subtle: var(--color-text-tertiary, light-dark(#71717a, #71717a));
-      --border: var(--color-border-primary, light-dark(rgba(0, 0, 0, 0.09), rgba(255, 255, 255, 0.1)));
-      --border-strong: var(--color-border-secondary, light-dark(rgba(0, 0, 0, 0.18), rgba(255, 255, 255, 0.18)));
-      --accent: var(--color-accent-primary, light-dark(#2563eb, #3b82f6));
-      --accent-fg: #ffffff;
-      --accent-soft: light-dark(rgba(37, 99, 235, 0.1), rgba(59, 130, 246, 0.18));
+      --border: var(--color-border-primary, light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.09)));
+      --border-strong: var(--color-border-secondary, light-dark(rgba(0, 0, 0, 0.16), rgba(255, 255, 255, 0.18)));
+
+      /* 单色反色主交互 + 克制蓝点缀 */
+      --primary-bg: light-dark(#111113, #f4f4f5);
+      --primary-fg: light-dark(#ffffff, #0e0e10);
+      --user-bubble: light-dark(#111113, #f4f4f5);
+      --user-fg: light-dark(#ffffff, #0e0e10);
+      --bot-bubble: light-dark(#f4f4f6, #1b1b20);
+
+      --accent: var(--color-accent-primary, light-dark(#2563eb, #60a5fa));
+      --accent-soft: light-dark(rgba(37, 99, 235, 0.09), rgba(96, 165, 250, 0.14));
       --success: var(--color-text-success, light-dark(#15803d, #4ade80));
-      --success-soft: light-dark(rgba(21, 128, 61, 0.1), rgba(74, 222, 128, 0.14));
+      --success-soft: light-dark(rgba(21, 128, 61, 0.09), rgba(74, 222, 128, 0.12));
       --warning: var(--color-text-warning, light-dark(#b45309, #fbbf24));
-      --warning-soft: light-dark(rgba(180, 83, 9, 0.1), rgba(251, 191, 36, 0.14));
+      --warning-soft: light-dark(rgba(180, 83, 9, 0.09), rgba(251, 191, 36, 0.12));
       --danger: var(--color-text-danger, light-dark(#dc2626, #f87171));
-      --user-bubble: light-dark(#2563eb, #2563eb);
-      --user-fg: #ffffff;
-      --bot-bubble: light-dark(#f3f4f6, #23242b);
+      --danger-soft: light-dark(rgba(220, 38, 38, 0.08), rgba(248, 113, 113, 0.14));
+
+      --shadow-sm: light-dark(0 1px 2px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.35));
+      --shadow-md: light-dark(0 8px 24px rgba(0, 0, 0, 0.08), 0 10px 28px rgba(0, 0, 0, 0.5));
+
       --radius-sm: var(--border-radius-sm, 6px);
       --radius-md: var(--border-radius-md, 10px);
       --radius-lg: var(--border-radius-lg, 14px);
-      --font-sans: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif);
+      --ease: 120ms cubic-bezier(0.2, 0, 0, 1);
+
+      --font-sans: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif);
       --font-mono: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
     }
 
     :root.dark { color-scheme: dark; }
     :root.light { color-scheme: light; }
+
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
 
@@ -55,8 +67,33 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    button, input, textarea, select { font: inherit; color: inherit; }
-    button { cursor: pointer; }
+    button, input, textarea, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      transition: background var(--ease), border-color var(--ease), color var(--ease), opacity var(--ease);
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    summary:focus-visible,
+    a:focus-visible,
+    .switch input:focus-visible + .slider {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* 自定义细滚动条 */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--subtle); }
 
     .shell {
       display: flex;
@@ -67,19 +104,27 @@
       background: var(--bg);
       container: gb / inline-size;
       overflow: hidden;
+      position: relative;
     }
 
-    /* 顶部全局导航栏 */
+    /* ---- 顶栏 ---- */
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 8px 12px;
+      gap: 12px;
+      padding: 8px 14px;
       border-bottom: 1px solid var(--border);
       background: var(--panel);
       flex: none;
-      min-height: 44px;
+      min-height: 46px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
     }
 
     .brand {
@@ -93,8 +138,8 @@
       width: 24px;
       height: 24px;
       border-radius: 7px;
-      background: var(--fg);
-      color: var(--bg);
+      background: var(--primary-bg);
+      color: var(--primary-fg);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -104,12 +149,35 @@
     .brand-title {
       font-weight: 600;
       font-size: 13.5px;
+      letter-spacing: -0.01em;
       white-space: nowrap;
     }
 
+    .shell[data-embed="dsh"] .brand { display: none; }
+    .shell[data-embed="dsh"] .theme-btn { display: none; }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      max-width: 210px;
+    }
+
+    .status-pill-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     .status-dot {
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background: var(--subtle);
       flex: none;
@@ -123,6 +191,7 @@
       padding: 2px;
       border-radius: var(--radius-sm);
       background: var(--surface);
+      border: 1px solid var(--border);
     }
 
     .nav-btn {
@@ -130,39 +199,104 @@
       background: transparent;
       color: var(--muted);
       font-size: 12px;
-      padding: 4px 10px;
+      padding: 4px 11px;
       border-radius: 4px;
       display: inline-flex;
       align-items: center;
       gap: 6px;
       white-space: nowrap;
     }
-
+    .nav-btn:hover { color: var(--fg); }
     .nav-btn.active {
       background: var(--card);
       color: var(--fg);
       font-weight: 600;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+      box-shadow: var(--shadow-sm);
     }
 
     .nav-pill {
       font-size: 10.5px;
       padding: 0 5px;
       border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
       font-weight: 600;
+    }
+    .nav-btn.active .nav-pill {
+      background: var(--accent-soft);
+      border-color: transparent;
+      color: var(--accent);
     }
 
     .topbar-right {
       display: flex;
       align-items: center;
       gap: 6px;
-      font-size: 11px;
-      color: var(--muted);
       flex: none;
     }
 
+    /* ---- 按钮与输入通用 ---- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 30px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--card);
+      color: var(--fg);
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      box-shadow: var(--shadow-sm);
+    }
+    .btn:hover:not(:disabled) { background: var(--hover); border-color: var(--border-strong); }
+    .btn:disabled { opacity: 0.45; cursor: default; box-shadow: none; }
+
+    .btn.icon-only { width: 30px; padding: 0; }
+
+    .btn.primary {
+      background: var(--primary-bg);
+      color: var(--primary-fg);
+      border-color: transparent;
+    }
+    .btn.primary:hover:not(:disabled) { opacity: 0.88; background: var(--primary-bg); }
+
+    .btn.danger {
+      color: var(--danger);
+      border-color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .btn.ghost {
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+      color: var(--muted);
+    }
+    .btn.ghost:hover:not(:disabled) {
+      background: var(--hover);
+      color: var(--fg);
+      border-color: transparent;
+    }
+
+    .spin svg { animation: spin 0.9s linear infinite; }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    .mini-spin {
+      width: 14px;
+      height: 14px;
+      border: 1.5px solid var(--border-strong);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      flex: none;
+    }
+
+    /* ---- 工作区容器 ---- */
     .workspace-bots {
       flex: 1;
       min-height: 0;
@@ -171,9 +305,10 @@
       overflow: hidden;
     }
 
+    /* ---- 左侧边栏 ---- */
     .sidebar {
-      width: 272px;
-      flex: 0 0 272px;
+      width: 278px;
+      flex: 0 0 278px;
       display: flex;
       flex-direction: column;
       border-right: 1px solid var(--border);
@@ -183,7 +318,7 @@
     }
 
     .side-controls {
-      padding: 8px 12px;
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -196,44 +331,62 @@
       gap: 6px;
     }
 
-    .icon-btn {
-      display: inline-flex;
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 4px;
-      height: 28px;
-      min-width: 28px;
-      padding: 0 9px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      background: var(--card);
-      color: var(--fg);
-      font-size: 12px;
-      white-space: nowrap;
     }
-    .icon-btn:hover { background: var(--hover); border-color: var(--border-strong); }
-    .icon-btn:disabled { opacity: 0.5; cursor: default; }
-    .icon-btn.primary { background: var(--accent); color: var(--accent-fg); border-color: transparent; font-weight: 500; }
-    .icon-btn.primary:hover { opacity: 0.92; }
+
+    .search-icon {
+      position: absolute;
+      left: 9px;
+      color: var(--subtle);
+      pointer-events: none;
+      display: inline-flex;
+    }
 
     .search-input {
       width: 100%;
       height: 30px;
-      padding: 0 10px;
+      padding: 0 28px 0 29px;
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       background: var(--card);
       outline: none;
       font-size: 12.5px;
+      transition: border-color var(--ease), box-shadow var(--ease);
     }
-    .search-input:focus { border-color: var(--accent); }
+    .search-input::placeholder { color: var(--subtle); }
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 5px;
+      width: 20px;
+      height: 20px;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--subtle);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    .search-clear:hover { background: var(--hover); color: var(--fg); }
 
     .filter-tabs {
       display: flex;
-      gap: 4px;
+      gap: 2px;
       background: var(--surface);
       padding: 2px;
       border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
     }
 
     .filter-tab {
@@ -241,17 +394,27 @@
       border: 0;
       background: transparent;
       color: var(--muted);
-      font-size: 12px;
+      font-size: 11.5px;
       padding: 4px 6px;
       border-radius: 4px;
       white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
     }
+    .filter-tab:hover { color: var(--fg); }
     .filter-tab.active {
       background: var(--card);
       color: var(--fg);
-      font-weight: 500;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
     }
+    .filter-count {
+      font-size: 10.5px;
+      color: var(--subtle);
+    }
+    .filter-tab.active .filter-count { color: var(--muted); }
 
     .bot-list {
       flex: 1;
@@ -260,10 +423,11 @@
       padding: 8px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 2px;
     }
 
     .bot-item {
+      position: relative;
       display: flex;
       align-items: flex-start;
       gap: 10px;
@@ -275,7 +439,21 @@
       background: transparent;
     }
     .bot-item:hover { background: var(--hover); }
-    .bot-item.active { background: var(--accent-soft); border-color: var(--accent); }
+    .bot-item.active {
+      background: var(--card);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-sm);
+    }
+    .bot-item.active::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 9px;
+      bottom: 9px;
+      width: 3px;
+      border-radius: 0 3px 3px 0;
+      background: var(--accent);
+    }
 
     .avatar {
       width: 32px;
@@ -288,11 +466,23 @@
       font-size: 13px;
       color: #ffffff;
       flex: none;
-      background: #3b82f6;
+      letter-spacing: -0.02em;
     }
 
     .bot-meta { flex: 1; min-width: 0; }
-    .bot-title-row { display: flex; align-items: center; gap: 6px; }
+    .bot-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .bot-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      flex: 1;
+    }
     .bot-name {
       font-weight: 600;
       font-size: 13px;
@@ -300,9 +490,16 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .bot-time {
+      font-size: 11px;
+      color: var(--subtle);
+      flex: none;
+      white-space: nowrap;
+    }
 
     .badge {
       font-size: 10.5px;
+      line-height: 1.4;
       padding: 1px 6px;
       border-radius: 999px;
       background: var(--surface);
@@ -311,9 +508,10 @@
       flex: none;
       white-space: nowrap;
     }
-    .badge.team { color: var(--accent); border-color: var(--accent-soft); background: var(--accent-soft); }
-    .badge.ok { color: var(--success); border-color: var(--success-soft); background: var(--success-soft); }
-    .badge.warn { color: var(--warning); border-color: var(--warning-soft); background: var(--warning-soft); }
+    .badge.team { color: var(--accent); border-color: transparent; background: var(--accent-soft); }
+    .badge.ok { color: var(--success); border-color: transparent; background: var(--success-soft); }
+    .badge.warn { color: var(--warning); border-color: transparent; background: var(--warning-soft); }
+    .badge.danger { color: var(--danger); border-color: transparent; background: var(--danger-soft); }
 
     .bot-desc {
       margin-top: 2px;
@@ -323,18 +521,46 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .bot-desc.muted { color: var(--subtle); font-style: italic; }
+
+    /* 骨架屏 */
+    .skel-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+    }
+    .skel-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--surface);
+      flex: none;
+      animation: pulse 1.3s ease-in-out infinite;
+    }
+    .skel-lines { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+    .skel-line {
+      height: 10px;
+      border-radius: 4px;
+      background: var(--surface);
+      animation: pulse 1.3s ease-in-out infinite;
+    }
+    .skel-line.w-60 { width: 60%; }
+    .skel-line.w-85 { width: 85%; height: 9px; opacity: 0.7; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
 
     .side-footer {
-      padding: 8px 12px;
+      padding: 7px 12px;
       border-top: 1px solid var(--border);
-      font-size: 11.5px;
-      color: var(--muted);
+      font-size: 11px;
+      color: var(--subtle);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
 
+    /* ---- 主对话区域 ---- */
     .main {
       flex: 1;
       min-width: 0;
@@ -343,6 +569,7 @@
       flex-direction: column;
       background: var(--bg);
       overflow: hidden;
+      position: relative;
     }
 
     .chat-section,
@@ -352,133 +579,510 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      position: relative;
     }
 
     .chat-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 10px 14px;
+      gap: 10px;
+      padding: 10px 16px;
       border-bottom: 1px solid var(--border);
       background: var(--panel);
-      min-height: 52px;
+      min-height: 54px;
+      flex: none;
     }
 
-    .chat-header-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .chat-header-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
     .back-btn { display: none; }
-    .chat-title-wrap { min-width: 0; }
+    .chat-title-wrap { min-width: 0; flex: 1; }
     .chat-title { font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 6px; min-width: 0; }
     .chat-title-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .chat-subtitle { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .chat-header-actions { display: flex; align-items: center; gap: 6px; flex: none; }
 
-    .seg { display: inline-flex; background: var(--surface); padding: 2px; border-radius: var(--radius-sm); gap: 2px; }
-    .seg-btn { border: 0; background: transparent; color: var(--muted); font-size: 12px; padding: 4px 9px; border-radius: 4px; }
-    .seg-btn.active { background: var(--card); color: var(--fg); font-weight: 500; }
+    .seg {
+      display: inline-flex;
+      background: var(--surface);
+      padding: 2px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+    .seg-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 4px 9px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .seg-btn:hover { color: var(--fg); }
+    .seg-btn.active {
+      background: var(--card);
+      color: var(--fg);
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .messages-wrap {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
 
     .messages {
       flex: 1;
       min-height: 0;
       overflow-y: auto;
-      padding: 14px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .date-sep {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 6px 0 4px;
+      color: var(--subtle);
+      font-size: 11px;
+    }
+    .date-sep::before,
+    .date-sep::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+    .date-sep span {
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      max-width: min(84%, 760px);
+      gap: 3px;
+    }
+    .msg-row.grouped { margin-top: -6px; }
+    .msg-row.user { align-self: flex-end; align-items: flex-end; }
+    .msg-row.bot { align-self: flex-start; align-items: flex-start; }
+
+    .msg-meta {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      color: var(--subtle);
+      padding: 0 2px;
+    }
+
+    .bubble {
+      padding: 9px 13px;
+      border-radius: var(--radius-lg);
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      line-height: 1.58;
+      font-size: 13.5px;
+    }
+    .msg-row.user .bubble {
+      background: var(--user-bubble);
+      color: var(--user-fg);
+      border-bottom-right-radius: 4px;
+    }
+    .msg-row.bot .bubble {
+      background: var(--bot-bubble);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+    .msg-row.progress .bubble {
+      opacity: 0.72;
+      font-style: italic;
+    }
+
+    .bubble > :first-child { margin-top: 0; }
+    .bubble > :last-child { margin-bottom: 0; }
+    .bubble p { margin: 0 0 7px; }
+    .bubble h1, .bubble h2, .bubble h3 {
+      margin: 10px 0 5px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+    .bubble h1 { font-size: 15.5px; }
+    .bubble h2 { font-size: 14.5px; }
+    .bubble h3 { font-size: 13.5px; }
+    .bubble ul, .bubble ol { margin: 4px 0 7px 18px; padding: 0; }
+    .bubble li { margin: 2px 0; }
+    .bubble blockquote {
+      margin: 6px 0;
+      padding: 4px 10px;
+      border-left: 3px solid var(--border-strong);
+      color: var(--muted);
+      background: rgba(127, 127, 127, 0.06);
+      border-radius: 0 4px 4px 0;
+    }
+    .bubble hr {
+      border: 0;
+      border-top: 1px solid var(--border-strong);
+      margin: 10px 0;
+    }
+    .bubble table {
+      border-collapse: collapse;
+      margin: 6px 0;
+      font-size: 12.5px;
+      max-width: 100%;
+      display: block;
+      overflow-x: auto;
+    }
+    .bubble th, .bubble td {
+      border: 1px solid var(--border-strong);
+      padding: 4px 8px;
+      text-align: left;
+    }
+    .bubble th { background: rgba(127, 127, 127, 0.09); font-weight: 600; }
+    .bubble code.inline-code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(127, 127, 127, 0.16);
+    }
+    .msg-row.user .bubble code.inline-code {
+      background: rgba(255, 255, 255, 0.18);
+    }
+    .bubble a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+    .msg-row.user .bubble a { color: inherit; }
+
+    .code-block {
+      margin: 7px 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: light-dark(#f8fafc, #0c0d10);
+      color: light-dark(#0f172a, #e2e8f0);
+    }
+    .code-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 8px;
+      font-size: 11px;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      background: rgba(127, 127, 127, 0.07);
+      font-family: var(--font-mono);
+    }
+    .code-copy {
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .code-copy:hover { background: var(--hover); }
+    .code-block pre {
+      margin: 0;
+      padding: 9px 11px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.48;
+    }
+
+    /* 消息悬停操作栏 */
+    .msg-actions {
+      display: flex;
+      gap: 4px;
+      margin-top: 2px;
+      opacity: 0;
+      transition: opacity var(--ease);
+    }
+    .msg-row:hover .msg-actions,
+    .msg-row:focus-within .msg-actions {
+      opacity: 1;
+    }
+    @media (hover: none) {
+      .msg-actions { opacity: 1; }
+    }
+
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .mini-btn:hover:not(:disabled) { background: var(--hover); color: var(--fg); border-color: var(--border-strong); }
+    .mini-btn.danger { color: var(--danger); border-color: var(--danger); background: var(--danger-soft); }
+
+    /* 正在输入气泡 */
+    .typing-bubble {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 13px;
+      border-radius: var(--radius-lg);
+      border-bottom-left-radius: 4px;
+      background: var(--bot-bubble);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .typing-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .typing-dots span {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--subtle);
+      animation: bounce 1.2s infinite ease-in-out;
+    }
+    .typing-dots span:nth-child(2) { animation-delay: 0.18s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.36s; }
+    @keyframes bounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
+      40% { transform: translateY(-4px); opacity: 1; }
+    }
+
+    .jump-bottom-btn {
+      position: absolute;
+      right: 18px;
+      bottom: 12px;
+      z-index: 5;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--fg);
+      font-size: 11.5px;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .jump-bottom-btn:hover { background: var(--hover); }
+
+    /* ---- 卡片式输入区 ---- */
+    .composer-shell {
+      padding: 10px 16px 14px;
+      background: var(--bg);
+      flex: none;
+    }
+
+    .composer-card {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      background: var(--panel);
+      padding: 10px 12px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color var(--ease), box-shadow var(--ease);
+    }
+    .composer-card:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+    .composer-card.computer-mode {
+      border-color: var(--accent);
+    }
+
+    .computer-tip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+    }
+
+    .composer-input {
+      width: 100%;
+      min-height: 24px;
+      max-height: 180px;
+      resize: none;
+      border: 0;
+      padding: 2px 2px;
+      background: transparent;
+      outline: none;
+      line-height: 1.5;
+      overflow-y: auto;
+    }
+    .composer-input::placeholder { color: var(--subtle); }
+    .composer-input:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .composer-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 2px;
+    }
+
+    .mode-pills { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+    .mode-pill {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 11.5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .mode-pill:hover { color: var(--fg); border-color: var(--border-strong); }
+    .mode-pill.active {
+      border-color: var(--primary-bg);
+      background: var(--primary-bg);
+      color: var(--primary-fg);
+      font-weight: 500;
+    }
+
+    .composer-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .composer-hint {
+      color: var(--subtle);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .send-btn {
+      height: 30px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: var(--radius-sm);
+      background: var(--primary-bg);
+      color: var(--primary-fg);
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex: none;
+    }
+    .send-btn:hover:not(:disabled) { opacity: 0.88; }
+    .send-btn:disabled { opacity: 0.35; cursor: default; }
+
+    /* ---- 记忆页 ---- */
+    .memory-view {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 16px 18px;
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
 
-    .msg-row { display: flex; flex-direction: column; max-width: 88%; gap: 4px; }
-    .msg-row.user { align-self: flex-end; align-items: flex-end; }
-    .msg-row.bot { align-self: flex-start; align-items: flex-start; }
-    .msg-meta { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--subtle); padding: 0 2px; }
-    .bubble { padding: 9px 13px; border-radius: var(--radius-lg); word-break: break-word; overflow-wrap: anywhere; line-height: 1.55; }
-    .msg-row.user .bubble { background: var(--user-bubble); color: var(--user-fg); border-bottom-right-radius: 4px; }
-    .msg-row.bot .bubble { background: var(--bot-bubble); color: var(--fg); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
-    .msg-row.progress .bubble { opacity: 0.72; font-style: italic; }
-    .bubble p { margin: 0 0 6px; }
-    .bubble p:last-child { margin-bottom: 0; }
-    .bubble ul { margin: 4px 0 6px 18px; padding: 0; }
-    .bubble code.inline-code { font-family: var(--font-mono); font-size: 12px; padding: 1px 5px; border-radius: 4px; background: rgba(127, 127, 127, 0.16); }
-
-    .code-block { margin: 6px 0; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; background: light-dark(#f8fafc, #0f1115); color: light-dark(#0f172a, #e2e8f0); }
-    .code-bar { display: flex; align-items: center; justify-content: space-between; padding: 4px 8px; font-size: 11px; color: var(--muted); border-bottom: 1px solid var(--border); background: rgba(127, 127, 127, 0.08); }
-    .code-copy { border: 0; background: transparent; color: inherit; font-size: 11px; padding: 1px 6px; border-radius: 4px; }
-    .code-copy:hover { background: var(--hover); }
-    .code-block pre { margin: 0; padding: 8px 10px; overflow-x: auto; font-family: var(--font-mono); font-size: 12px; line-height: 1.45; }
-    .bubble a { color: inherit; text-decoration: underline; }
-
-    .msg-actions { display: flex; gap: 6px; margin-top: 2px; }
-    .mini-btn { border: 1px solid var(--border); background: transparent; color: var(--muted); font-size: 11px; padding: 2px 7px; border-radius: 999px; }
-    .mini-btn:hover { background: var(--hover); color: var(--fg); }
-
-    .wait-banner {
-      margin: 0 14px 8px;
-      padding: 8px 12px;
+    .card {
+      border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      background: var(--accent-soft);
-      border: 1px solid var(--accent);
-      font-size: 12px;
+      background: var(--panel);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .mem-textarea {
+      width: 100%;
+      min-height: 54px;
+      max-height: 160px;
+      resize: none;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--card);
+      outline: none;
+      line-height: 1.48;
+    }
+    .mem-textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+
+    .mem-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--card);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .mem-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      font-size: 11.5px;
+      color: var(--muted);
     }
-
-    .composer {
-      border-top: 1px solid var(--border);
-      padding: 10px 14px 12px;
-      background: var(--panel);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .composer-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
-    .composer-hint { color: var(--subtle); font-size: 11px; white-space: nowrap; }
-    .mode-pills { display: inline-flex; gap: 4px; }
-    .mode-pill { border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 11.5px; padding: 3px 9px; border-radius: 999px; }
-    .mode-pill.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 500; }
-    .composer-row { display: flex; align-items: flex-end; gap: 8px; }
-    .composer-input { flex: 1; min-height: 40px; max-height: 140px; resize: vertical; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--card); outline: none; line-height: 1.45; }
-    .composer-input:focus { border-color: var(--accent); }
-    .send-btn { height: 38px; padding: 0 14px; border: 0; border-radius: var(--radius-md); background: var(--accent); color: var(--accent-fg); font-weight: 500; flex: none; }
-    .send-btn:disabled { opacity: 0.48; cursor: default; }
-
-    .memory-view { flex: 1; min-height: 0; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
-    .card { border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--panel); padding: 12px; display: flex; flex-direction: column; gap: 10px; }
-    .card-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .mem-item { border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--card); padding: 9px 10px; display: flex; flex-direction: column; gap: 6px; }
-    .mem-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--muted); }
-    .mem-text { font-size: 13px; white-space: pre-wrap; word-break: break-word; }
+    .mem-tags { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .mem-text { font-size: 13px; white-space: pre-wrap; word-break: break-word; line-height: 1.5; }
 
     /* ---- Agent 接入管理面板 ---- */
     .agents-workspace {
       flex: 1;
       min-height: 0;
       overflow-y: auto;
-      padding: 16px;
+      padding: 16px 18px 24px;
       display: flex;
       flex-direction: column;
       gap: 14px;
       background: var(--bg);
     }
 
-    .agents-summary {
+    .agents-stats-bar {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    .stat-box {
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
       background: var(--panel);
-      padding: 10px 12px;
+      overflow: hidden;
+      flex: none;
+    }
+    .stat-cell {
+      padding: 10px 14px;
       display: flex;
       flex-direction: column;
       gap: 2px;
+      border-right: 1px solid var(--border);
     }
-    .stat-label { font-size: 11.5px; color: var(--muted); }
-    .stat-val { font-size: 18px; font-weight: 600; }
+    .stat-cell:last-child { border-right: 0; }
+    .stat-label { font-size: 11px; color: var(--muted); }
+    .stat-val { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
 
     .agents-toolbar {
       display: flex;
@@ -486,19 +1090,29 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 8px;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      background: var(--panel);
+      flex: none;
     }
-
     .toolbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .toggle-check { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); cursor: pointer; }
+
+    .agents-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .group-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 2px 2px;
+    }
 
     .agents-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fill, minmax(min(310px, 100%), 1fr));
+      gap: 10px;
     }
 
     .agent-card {
@@ -509,29 +1123,78 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+      transition: border-color var(--ease);
     }
-    .agent-card.connected { border-color: var(--accent); }
+    .agent-card.connected {
+      border-color: var(--border-strong);
+      background: var(--card);
+      box-shadow: var(--shadow-sm);
+    }
     .agent-card.dim { opacity: 0.72; }
 
     .agent-head {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
       gap: 10px;
     }
+    .agent-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+    .agent-name { font-weight: 600; font-size: 13.5px; }
 
-    .agent-title-col { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-    .agent-name-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .agent-name { font-weight: 600; font-size: 14px; }
-    .agent-badges { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .agent-status-line {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
 
-    .agent-info { font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 3px; }
-    .agent-path { font-family: var(--font-mono); font-size: 11px; color: var(--subtle); word-break: break-all; }
+    .agent-switch-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      flex: none;
+    }
 
-    .linked-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
-    .hint-box {
+    .agent-details {
+      border-top: 1px solid var(--border);
+      padding-top: 6px;
       margin-top: 2px;
-      padding: 7px 9px;
+    }
+    .agent-details summary {
+      cursor: pointer;
+      list-style: none;
+      font-size: 11.5px;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      user-select: none;
+    }
+    .agent-details summary::-webkit-details-marker { display: none; }
+    .agent-details summary:hover { color: var(--fg); }
+    .agent-details-body {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .agent-path {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--subtle);
+      word-break: break-all;
+    }
+    .linked-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+
+    .hint-box {
+      padding: 8px 9px;
       border-radius: var(--radius-sm);
       border: 1px dashed var(--border-strong);
       background: var(--card);
@@ -540,14 +1203,39 @@
       flex-direction: column;
       gap: 6px;
     }
-    .hint-code { font-family: var(--font-mono); font-size: 11px; white-space: pre-wrap; word-break: break-all; color: var(--muted); }
+    .hint-code {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      white-space: pre-wrap;
+      word-break: break-all;
+      color: var(--muted);
+    }
+
+    .uninstalled-fold {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--panel);
+      padding: 10px 12px;
+    }
+    .uninstalled-fold summary {
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      list-style: none;
+    }
+    .uninstalled-fold summary::-webkit-details-marker { display: none; }
+    .uninstalled-fold[open] summary { margin-bottom: 10px; }
 
     /* Toggle Switch */
     .switch {
       position: relative;
       display: inline-block;
-      width: 42px;
-      height: 24px;
+      width: 38px;
+      height: 22px;
       flex: none;
     }
     .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
@@ -557,40 +1245,208 @@
       border-radius: 999px;
       background: var(--surface);
       border: 1px solid var(--border-strong);
-      transition: background 0.15s ease, border-color 0.15s ease;
+      transition: background var(--ease), border-color var(--ease);
       cursor: pointer;
     }
     .slider::before {
       content: "";
       position: absolute;
-      width: 18px;
-      height: 18px;
+      width: 16px;
+      height: 16px;
       left: 2px;
       top: 2px;
       border-radius: 50%;
       background: #ffffff;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
-      transition: transform 0.15s ease;
+      transition: transform var(--ease);
     }
     .switch input:checked + .slider {
       background: var(--accent);
       border-color: var(--accent);
     }
     .switch input:checked + .slider::before {
-      transform: translateX(18px);
+      transform: translateX(16px);
     }
     .switch input:disabled + .slider {
       opacity: 0.4;
       cursor: not-allowed;
     }
 
-    .empty-state { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; color: var(--muted); gap: 8px; }
-    .error-banner { margin: 10px 14px 0; padding: 9px 12px; border-radius: var(--radius-md); border: 1px solid var(--danger); color: var(--danger); background: light-dark(rgba(220, 38, 38, 0.06), rgba(248, 113, 113, 0.1)); font-size: 12.5px; }
-    .info-banner { padding: 9px 12px; border-radius: var(--radius-md); border: 1px solid var(--accent); color: var(--fg); background: var(--accent-soft); font-size: 12.5px; }
-    .toast { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); padding: 7px 12px; border-radius: 999px; background: var(--fg); color: var(--bg); font-size: 12px; z-index: 40; pointer-events: none; max-width: 90vw; text-align: center; }
+    /* ---- 横幅、空态、引导态、弹窗、Toast ---- */
+    .empty-state {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px 20px;
+      color: var(--muted);
+      gap: 10px;
+    }
+
+    .auth-guide {
+      max-width: 440px;
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: var(--panel);
+      padding: 20px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .auth-guide-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 14.5px;
+      color: var(--fg);
+    }
+    .auth-steps {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .cmd-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--fg);
+    }
+
+    .banner {
+      margin: 10px 16px 0;
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex: none;
+    }
+    .banner.inline { margin: 0; }
+    .banner.error {
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      background: var(--danger-soft);
+    }
+    .banner.success {
+      border: 1px solid var(--success);
+      color: var(--success);
+      background: var(--success-soft);
+    }
+    .banner.info {
+      border: 1px solid var(--border-strong);
+      color: var(--fg);
+      background: var(--panel);
+    }
+    .banner-close {
+      border: 0;
+      background: transparent;
+      color: inherit;
+      opacity: 0.7;
+      padding: 2px 4px;
+      border-radius: 4px;
+      display: inline-flex;
+      flex: none;
+    }
+    .banner-close:hover { opacity: 1; background: rgba(127, 127, 127, 0.14); }
+
+    /* 页内确认弹窗 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      box-shadow: var(--shadow-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal-title { font-weight: 600; font-size: 15px; }
+    .modal-body { font-size: 12.5px; color: var(--muted); line-height: 1.55; }
+    .modal-list {
+      margin: 6px 0 0;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      max-height: 120px;
+      overflow-y: auto;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--primary-bg);
+      color: var(--primary-fg);
+      font-size: 12px;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+      z-index: 60;
+      pointer-events: none;
+      max-width: 90vw;
+      text-align: center;
+      animation: fadeSlideUp 140ms ease-out;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translate(-50%, 6px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
 
     @container gb (max-width: 679px) {
       .topbar { padding: 8px 10px; gap: 6px; }
+      .status-pill { display: none; }
       .sidebar { width: 100%; flex: 1 1 100%; border-right: 0; }
       .workspace-bots[data-view="chat"] .sidebar { display: none; }
       .workspace-bots[data-view="list"] .main { display: none; }
@@ -598,46 +1454,54 @@
       .chat-header { flex-wrap: wrap; padding: 8px 10px; gap: 6px; min-height: 0; }
       .chat-header-left { flex: 1 1 180px; min-width: 0; }
       .chat-header-actions { margin-left: auto; }
-      .composer { padding: 8px 10px 10px; }
+      .messages { padding: 12px; }
+      .composer-shell { padding: 8px 10px 10px; }
       .agents-workspace { padding: 12px; gap: 10px; }
-      .agents-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .stat-val { font-size: 15px; }
+      .agents-stats-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stat-cell:nth-child(2) { border-right: 0; }
+      .stat-cell:nth-child(1), .stat-cell:nth-child(2) { border-bottom: 1px solid var(--border); }
       .agents-grid { grid-template-columns: 1fr; }
-      .topbar-right { display: none; }
     }
 
     @container gb (max-width: 520px) {
       .chat-subtitle { display: none; }
       .composer-hint { display: none; }
+      .brand-title { display: none; }
     }
   </style>
 </head>
 <body>
   <div id="shell" class="shell">
     <header class="topbar">
-      <div class="brand">
-        <span class="brand-mark" aria-hidden="true">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="4" y="6" width="16" height="12" rx="4"></rect>
-            <circle cx="9.5" cy="12" r="1.4" fill="currentColor" stroke="none"></circle>
-            <circle cx="14.5" cy="12" r="1.4" fill="currentColor" stroke="none"></circle>
-            <path d="M12 3v3"></path>
-          </svg>
-        </span>
-        <span class="brand-title">Grok Bot</span>
-        <span id="statusDot" class="status-dot" title="登录状态"></span>
+      <div class="topbar-left">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="6.5" cy="12" r="2.8"></circle>
+              <circle cx="17.5" cy="12" r="2.8"></circle>
+              <path d="M9.3 12h5.4"></path>
+              <path d="M12 6.5c2 0 3.7.9 4.7 2.3"></path>
+              <path d="M12 17.5c-2 0-3.7-.9-4.7-2.3"></path>
+            </svg>
+          </span>
+          <span class="brand-title">Grok Bot 中继</span>
+        </div>
+        <div id="statusPill" class="status-pill" title="登录状态">
+          <span id="statusDot" class="status-dot"></span>
+          <span id="statusText" class="status-pill-text num">连接中…</span>
+        </div>
       </div>
 
-      <div id="topNavSeg" class="nav-seg" role="tablist">
-        <button class="nav-btn active" type="button" data-workspace="bots">Bot 会话</button>
-        <button class="nav-btn" type="button" data-workspace="agents">
+      <div id="topNavSeg" class="nav-seg" role="tablist" aria-label="工作区">
+        <button class="nav-btn active" type="button" role="tab" aria-selected="true" data-workspace="bots">会话</button>
+        <button class="nav-btn" type="button" role="tab" aria-selected="false" data-workspace="agents">
           <span>接入管理</span>
-          <span id="agentsNavPill" class="nav-pill" hidden>0/0</span>
+          <span id="agentsNavPill" class="nav-pill num" hidden>0/0</span>
         </button>
       </div>
 
       <div class="topbar-right">
-        <span id="transportBadge">MCP</span>
+        <button id="themeBtn" class="btn icon-only theme-btn" type="button" title="切换主题（跟随系统）" aria-label="切换主题"></button>
       </div>
     </header>
 
@@ -645,68 +1509,142 @@
       <aside class="sidebar">
         <div class="side-controls">
           <div class="side-row">
-            <input id="searchInput" class="search-input" type="search" placeholder="搜索 Bot 名称或简介…" />
-            <button id="refreshBotsBtn" class="icon-btn" type="button" title="刷新 Bot 列表">刷新</button>
+            <div class="search-wrap">
+              <span class="search-icon" aria-hidden="true">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="7"></circle>
+                  <path d="m20 20-3.5-3.5"></path>
+                </svg>
+              </span>
+              <input id="searchInput" class="search-input" type="search" placeholder="搜索 Bot（按 / 聚焦）" aria-label="搜索 Bot" />
+              <button id="searchClearBtn" class="search-clear" type="button" title="清空搜索" aria-label="清空搜索" hidden>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+              </button>
+            </div>
+            <button id="refreshBotsBtn" class="btn icon-only" type="button" title="刷新 Bot 列表" aria-label="刷新 Bot 列表">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+                <path d="M21 3v6h-6"></path>
+              </svg>
+            </button>
           </div>
-          <div class="filter-tabs" role="tablist">
-            <button class="filter-tab active" type="button" data-filter="all">全部</button>
-            <button class="filter-tab" type="button" data-filter="bot">Bot</button>
-            <button class="filter-tab" type="button" data-filter="team">团队</button>
+          <div id="filterTabs" class="filter-tabs" role="tablist" aria-label="类型筛选">
+            <button class="filter-tab active" type="button" role="tab" aria-selected="true" data-filter="all">全部 <span class="filter-count num" id="countAll"></span></button>
+            <button class="filter-tab" type="button" role="tab" aria-selected="false" data-filter="bot">Bot <span class="filter-count num" id="countBot"></span></button>
+            <button class="filter-tab" type="button" role="tab" aria-selected="false" data-filter="team">团队 <span class="filter-count num" id="countTeam"></span></button>
           </div>
         </div>
-        <div id="botList" class="bot-list"></div>
+        <div id="botList" class="bot-list" role="listbox" aria-label="Bot 列表"></div>
         <div class="side-footer">
-          <span id="statusText">准备连接…</span>
+          <span id="sideFooterText" class="num">准备连接…</span>
         </div>
       </aside>
 
       <main class="main">
-        <div id="globalError" class="error-banner" hidden></div>
+        <div id="globalError" class="banner error" role="alert" hidden>
+          <span id="globalErrorText"></span>
+          <button id="globalErrorClose" class="banner-close" type="button" aria-label="关闭提示">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+          </button>
+        </div>
+
+        <div id="authGuideMain" class="empty-state" hidden>
+          <div class="auth-guide">
+            <div class="auth-guide-head">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M12 8v5M12 16.5h.01"></path>
+              </svg>
+              <span>未检测到 Grok Bot 登录</span>
+            </div>
+            <ol class="auth-steps">
+              <li>打开并登录本机 Grok Bot 桌面客户端，面板会自动读取其会话凭据。</li>
+              <li>无客户端环境可将凭据写入 <code>~/.dsh/grok-bot.json</code> 或配置环境变量 <code>GROK_BOT_ACCESS_TOKEN</code>。</li>
+              <li>就绪后点击下方重新检测。</li>
+            </ol>
+            <div class="cmd-box">
+              <span>grok-bot doctor</span>
+              <button id="copyDoctorBtn" class="mini-btn" type="button">复制命令</button>
+            </div>
+            <div class="card-row">
+              <button id="retryAuthBtn" class="btn primary" type="button">重新检测</button>
+              <button id="goAgentsFromAuthBtn" class="btn" type="button">查看接入管理</button>
+            </div>
+          </div>
+        </div>
+
         <div id="emptyMain" class="empty-state">
           <strong>选择一个 Grok Bot 开始对话</strong>
-          <span>点击左侧列表里的 Bot 或团队房间，即可查看历史消息、发送消息或操作云端记忆。</span>
+          <span>点击左侧列表里的 Bot 或团队房间，即可查看历史消息、发送任务或管理云端记忆。</span>
         </div>
 
         <section id="chatSection" class="chat-section" hidden>
           <header class="chat-header">
             <div class="chat-header-left">
-              <button id="backBtn" class="icon-btn back-btn" type="button">← 列表</button>
+              <button id="backBtn" class="btn back-btn" type="button" aria-label="返回列表">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg>
+                <span>列表</span>
+              </button>
               <div id="chatAvatar" class="avatar">G</div>
               <div class="chat-title-wrap">
                 <div class="chat-title">
                   <span id="chatName" class="chat-title-name"></span>
-                  <span id="chatKindBadge" class="badge"></span>
+                  <span id="chatKindBadge" class="badge team" hidden>团队</span>
                 </div>
                 <div id="chatDesc" class="chat-subtitle"></div>
               </div>
             </div>
             <div class="chat-header-actions">
-              <div id="tabSeg" class="seg">
-                <button class="seg-btn active" type="button" data-tab="chat">对话</button>
-                <button id="memoryTabBtn" class="seg-btn" type="button" data-tab="memory">记忆</button>
+              <div id="tabSeg" class="seg" role="tablist">
+                <button class="seg-btn active" type="button" role="tab" aria-selected="true" data-tab="chat">对话</button>
+                <button id="memoryTabBtn" class="seg-btn" type="button" role="tab" aria-selected="false" data-tab="memory">记忆</button>
               </div>
-              <button id="copyIdBtn" class="icon-btn" type="button" title="复制 Bot ID">ID</button>
-              <button id="refreshChatBtn" class="icon-btn" type="button" title="刷新当前会话">刷新</button>
+              <button id="copyIdBtn" class="btn icon-only" type="button" title="复制 Bot ID" aria-label="复制 Bot ID">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+              </button>
+              <button id="refreshChatBtn" class="btn icon-only" type="button" title="刷新当前会话" aria-label="刷新当前会话">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+                  <path d="M21 3v6h-6"></path>
+                </svg>
+              </button>
             </div>
           </header>
 
           <div id="chatPane" class="chat-pane">
-            <div id="messagesList" class="messages"></div>
-            <div id="waitBanner" class="wait-banner" hidden>
-              <span id="waitBannerText">后台等待回复中…</span>
-              <button id="checkWaitBtn" class="icon-btn" type="button">立即刷新</button>
+            <div class="messages-wrap">
+              <div id="messagesList" class="messages" aria-live="polite"></div>
+              <button id="jumpBottomBtn" class="jump-bottom-btn" type="button" hidden>↓ 新消息</button>
             </div>
-            <div class="composer">
-              <div class="composer-top">
-                <div class="mode-pills">
-                  <button class="mode-pill active" type="button" data-mode="ask">聊天消息</button>
-                  <button class="mode-pill" type="button" data-mode="computer">云端电脑任务</button>
+            <div class="composer-shell">
+              <div id="composerCard" class="composer-card">
+                <div id="computerTip" class="computer-tip" hidden>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+                    <path d="M8 21h8M12 17v4"></path>
+                  </svg>
+                  <span>任务将在 Bot 自己的云端电脑上执行并返回文字结果</span>
                 </div>
-                <span class="composer-hint">Enter 发送 · Shift+Enter 换行</span>
-              </div>
-              <div class="composer-row">
-                <textarea id="composerInput" class="composer-input" rows="2" placeholder="向 Grok Bot 发一句话…"></textarea>
-                <button id="sendBtn" class="send-btn" type="button">发送</button>
+                <textarea id="composerInput" class="composer-input" rows="1" placeholder="向 Grok Bot 发一句话…"></textarea>
+                <div class="composer-footer">
+                  <div class="mode-pills">
+                    <button class="mode-pill active" type="button" data-mode="ask">聊天消息</button>
+                    <button class="mode-pill" type="button" data-mode="computer">云端电脑任务</button>
+                  </div>
+                  <div class="composer-right">
+                    <span class="composer-hint">Enter 发送 · Shift+Enter 换行</span>
+                    <button id="sendBtn" class="send-btn" type="button" disabled aria-label="发送">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m22 2-7 20-4-9-9-4Z"></path>
+                        <path d="M22 2 11 13"></path>
+                      </svg>
+                      <span>发送</span>
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -714,28 +1652,38 @@
           <div id="memoryPane" class="memory-view" hidden>
             <div class="card">
               <div class="card-row" style="justify-content:space-between;">
-                <strong>云端记忆</strong>
-                <button id="memLoadBtn" class="icon-btn" type="button">导出记忆</button>
+                <strong>检索与导出云端记忆</strong>
+                <button id="memLoadBtn" class="btn" type="button">导出记忆</button>
               </div>
               <div class="card-row">
-                <input id="memRecallInput" class="search-input" style="flex:1;min-width:160px;" placeholder="按一句话回忆相关事实…" />
-                <button id="memRecallBtn" class="icon-btn" type="button">回忆</button>
+                <div class="search-wrap" style="flex:1;min-width:160px;">
+                  <span class="search-icon" aria-hidden="true">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="11" cy="11" r="7"></circle>
+                      <path d="m20 20-3.5-3.5"></path>
+                    </svg>
+                  </span>
+                  <input id="memRecallInput" class="search-input" style="padding-right:10px;" placeholder="按一句话回忆相关事实…" />
+                </div>
+                <button id="memRecallBtn" class="btn" type="button">回忆</button>
               </div>
             </div>
 
             <div class="card">
               <strong>写入新记忆</strong>
-              <textarea id="memWriteText" class="composer-input" rows="2" placeholder="输入要记住的事实或指令原文…"></textarea>
-              <div class="card-row">
-                <select id="memScopeSelect" class="icon-btn">
-                  <option value="user">账号共用 (user)</option>
-                  <option value="agent">仅此 Bot (agent)</option>
-                </select>
-                <select id="memTierSelect" class="icon-btn">
-                  <option value="log">普通事实 (log)</option>
-                  <option value="profile">指令 (profile)</option>
-                </select>
-                <button id="memWriteBtn" class="icon-btn" type="button" style="margin-left:auto;">写入</button>
+              <textarea id="memWriteText" class="mem-textarea" rows="2" placeholder="输入要记住的事实或指令原文…"></textarea>
+              <div class="card-row" style="justify-content:space-between;">
+                <div class="card-row">
+                  <div id="memScopeSeg" class="seg" role="group" aria-label="写入范围">
+                    <button class="seg-btn active" type="button" data-scope="user">账号共用</button>
+                    <button class="seg-btn" type="button" data-scope="agent">仅此 Bot</button>
+                  </div>
+                  <div id="memTierSeg" class="seg" role="group" aria-label="记忆类型">
+                    <button class="seg-btn active" type="button" data-tier="log">普通事实</button>
+                    <button class="seg-btn" type="button" data-tier="profile">指令</button>
+                  </div>
+                </div>
+                <button id="memWriteBtn" class="btn primary" type="button">写入</button>
               </div>
             </div>
 
@@ -746,64 +1694,124 @@
     </div>
 
     <section id="agentsWorkspace" class="agents-workspace" hidden>
-      <div id="agentsSummary" class="agents-summary"></div>
-      <div id="agentsNotice" class="info-banner" hidden></div>
+      <div id="agentsStatsBar" class="agents-stats-bar"></div>
+      <div id="agentsNotice" class="banner info inline" hidden>
+        <span id="agentsNoticeText"></span>
+        <button id="agentsNoticeClose" class="banner-close" type="button" aria-label="关闭提示">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+        </button>
+      </div>
       <div class="agents-toolbar">
         <div class="toolbar-actions">
-          <button id="rescanAgentsBtn" class="icon-btn" type="button">重新扫描</button>
-          <button id="enableAllAgentsBtn" class="icon-btn primary" type="button">一键全部接入</button>
-          <button id="disableAllAgentsBtn" class="icon-btn" type="button">全部断开</button>
+          <button id="rescanAgentsBtn" class="btn" type="button">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+              <path d="M21 3v6h-6"></path>
+            </svg>
+            <span>重新扫描</span>
+          </button>
+          <button id="enableAllAgentsBtn" class="btn primary" type="button">一键全部接入</button>
+          <button id="disableAllAgentsBtn" class="btn" type="button">全部断开</button>
         </div>
-        <label class="toggle-check">
-          <input id="showAllAgentsChk" type="checkbox" />
-          <span>显示未安装工具</span>
-        </label>
       </div>
-      <div id="agentsGrid" class="agents-grid"></div>
+      <div id="agentsContainer" style="display:flex;flex-direction:column;gap:16px;"></div>
     </section>
+
+    <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+      <div class="modal-card">
+        <div id="modalTitle" class="modal-title"></div>
+        <div id="modalBody" class="modal-body"></div>
+        <div id="modalList" class="modal-list" hidden></div>
+        <div class="modal-actions">
+          <button id="modalCancelBtn" class="btn" type="button">取消</button>
+          <button id="modalConfirmBtn" class="btn primary" type="button">确认</button>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <div id="toast" class="toast" hidden></div>
+  <div id="toast" class="toast" aria-live="polite" hidden></div>
 
   <script>
     (() => {
       "use strict";
 
+      const PANEL_VERSION = (typeof window.__GROK_BOT_VERSION__ === "string" && window.__GROK_BOT_VERSION__)
+        || "__PANEL_APP_VERSION__";
+      const THEME_STORAGE_KEY = "grok-bot-relay-theme";
+      const AVATAR_COLORS = {
+        cyan: "#0891b2",
+        blue: "#2563eb",
+        purple: "#7c3aed",
+        violet: "#7c3aed",
+        indigo: "#4f46e5",
+        green: "#059669",
+        emerald: "#059669",
+        teal: "#0d9488",
+        amber: "#d97706",
+        orange: "#ea580c",
+        pink: "#db2777",
+        rose: "#e11d48",
+        red: "#dc2626",
+        slate: "#475569",
+      };
+
       const state = {
         mode: "mcp",
         httpBase: "",
+        embed: "",
+        themePref: "system",
         workspace: "bots",
         bots: [],
+        botsLoaded: false,
         filter: "all",
         query: "",
         selectedBotId: "",
         view: "list",
         tab: "chat",
         sendMode: "ask",
+        sending: false,
         messagesByBot: new Map(),
         optimisticByBot: new Map(),
+        lastMsgSig: "",
+        forceScrollBottom: false,
         activeWait: null,
         memories: [],
         memoryNote: "",
+        memScope: "user",
+        memTier: "log",
         authOk: null,
         authSource: "",
         agentsScan: null,
-        agentsShowAll: false,
         agentsBusy: false,
+        togglingAgentIds: new Set(),
+        modalResolve: null,
       };
 
       const el = {
+        shell: document.getElementById("shell"),
         topNavSeg: document.getElementById("topNavSeg"),
         agentsNavPill: document.getElementById("agentsNavPill"),
+        themeBtn: document.getElementById("themeBtn"),
         botsWorkspace: document.getElementById("botsWorkspace"),
         agentsWorkspace: document.getElementById("agentsWorkspace"),
         statusDot: document.getElementById("statusDot"),
         statusText: document.getElementById("statusText"),
-        transportBadge: document.getElementById("transportBadge"),
+        sideFooterText: document.getElementById("sideFooterText"),
         refreshBotsBtn: document.getElementById("refreshBotsBtn"),
         searchInput: document.getElementById("searchInput"),
+        searchClearBtn: document.getElementById("searchClearBtn"),
+        countAll: document.getElementById("countAll"),
+        countBot: document.getElementById("countBot"),
+        countTeam: document.getElementById("countTeam"),
         botList: document.getElementById("botList"),
         globalError: document.getElementById("globalError"),
+        globalErrorText: document.getElementById("globalErrorText"),
+        globalErrorClose: document.getElementById("globalErrorClose"),
+        authGuideMain: document.getElementById("authGuideMain"),
+        copyDoctorBtn: document.getElementById("copyDoctorBtn"),
+        retryAuthBtn: document.getElementById("retryAuthBtn"),
+        goAgentsFromAuthBtn: document.getElementById("goAgentsFromAuthBtn"),
         emptyMain: document.getElementById("emptyMain"),
         chatSection: document.getElementById("chatSection"),
         backBtn: document.getElementById("backBtn"),
@@ -817,45 +1825,151 @@
         chatPane: document.getElementById("chatPane"),
         memoryPane: document.getElementById("memoryPane"),
         messagesList: document.getElementById("messagesList"),
-        waitBanner: document.getElementById("waitBanner"),
-        waitBannerText: document.getElementById("waitBannerText"),
-        checkWaitBtn: document.getElementById("checkWaitBtn"),
+        jumpBottomBtn: document.getElementById("jumpBottomBtn"),
+        composerCard: document.getElementById("composerCard"),
+        computerTip: document.getElementById("computerTip"),
         composerInput: document.getElementById("composerInput"),
         sendBtn: document.getElementById("sendBtn"),
         memLoadBtn: document.getElementById("memLoadBtn"),
         memRecallInput: document.getElementById("memRecallInput"),
         memRecallBtn: document.getElementById("memRecallBtn"),
         memWriteText: document.getElementById("memWriteText"),
-        memScopeSelect: document.getElementById("memScopeSelect"),
-        memTierSelect: document.getElementById("memTierSelect"),
+        memScopeSeg: document.getElementById("memScopeSeg"),
+        memTierSeg: document.getElementById("memTierSeg"),
         memWriteBtn: document.getElementById("memWriteBtn"),
         memoryList: document.getElementById("memoryList"),
-        agentsSummary: document.getElementById("agentsSummary"),
+        agentsStatsBar: document.getElementById("agentsStatsBar"),
         agentsNotice: document.getElementById("agentsNotice"),
+        agentsNoticeText: document.getElementById("agentsNoticeText"),
+        agentsNoticeClose: document.getElementById("agentsNoticeClose"),
         rescanAgentsBtn: document.getElementById("rescanAgentsBtn"),
         enableAllAgentsBtn: document.getElementById("enableAllAgentsBtn"),
         disableAllAgentsBtn: document.getElementById("disableAllAgentsBtn"),
-        showAllAgentsChk: document.getElementById("showAllAgentsChk"),
-        agentsGrid: document.getElementById("agentsGrid"),
+        agentsContainer: document.getElementById("agentsContainer"),
+        confirmModal: document.getElementById("confirmModal"),
+        modalTitle: document.getElementById("modalTitle"),
+        modalBody: document.getElementById("modalBody"),
+        modalList: document.getElementById("modalList"),
+        modalCancelBtn: document.getElementById("modalCancelBtn"),
+        modalConfirmBtn: document.getElementById("modalConfirmBtn"),
         toast: document.getElementById("toast"),
       };
 
+      function injectFavicon() {
+        try {
+          const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#111113"/><circle cx="7.5" cy="12" r="2.2" fill="#fff"/><circle cx="16.5" cy="12" r="2.2" fill="#fff"/><path d="M9.7 12h4.6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>';
+          const link = document.createElement("link");
+          link.rel = "icon";
+          link.type = "image/svg+xml";
+          link.href = "data:image/svg+xml," + encodeURIComponent(svg);
+          document.head.appendChild(link);
+        } catch {}
+      }
+
+      // ---- 主题控制 ----
+      function applyThemeClass(mode) {
+        const root = document.documentElement;
+        root.classList.remove("dark", "light");
+        if (mode === "dark") {
+          root.classList.add("dark");
+          root.style.colorScheme = "dark";
+        } else if (mode === "light") {
+          root.classList.add("light");
+          root.style.colorScheme = "light";
+        } else {
+          root.style.colorScheme = "light dark";
+        }
+      }
+
+      function renderThemeButton() {
+        const pref = state.themePref;
+        const icons = {
+          system: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg>',
+          light: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>',
+          dark: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>',
+        };
+        const labels = {
+          system: "主题：跟随系统（点击切换浅色）",
+          light: "主题：浅色（点击切换深色）",
+          dark: "主题：深色（点击跟随系统）",
+        };
+        el.themeBtn.innerHTML = icons[pref] || icons.system;
+        el.themeBtn.title = labels[pref] || labels.system;
+      }
+
+      function initTheme() {
+        try {
+          const saved = localStorage.getItem(THEME_STORAGE_KEY);
+          if (saved === "light" || saved === "dark" || saved === "system") {
+            state.themePref = saved;
+          }
+        } catch {}
+        applyThemeClass(state.themePref);
+        renderThemeButton();
+      }
+
+      function syncParentTheme() {
+        if (state.embed !== "dsh" || window.parent === window) return;
+        try {
+          const pDoc = window.parent.document;
+          const samples = [pDoc.body, pDoc.documentElement];
+          for (const node of samples) {
+            if (!node) continue;
+            const bg = window.parent.getComputedStyle(node).backgroundColor || "";
+            const m = bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/i);
+            if (!m) continue;
+            const alpha = m[4] === undefined ? 1 : Number(m[4]);
+            if (alpha === 0) continue;
+            const lum = 0.299 * Number(m[1]) + 0.587 * Number(m[2]) + 0.114 * Number(m[3]);
+            applyThemeClass(lum < 140 ? "dark" : "light");
+            return;
+          }
+          const cls = `${pDoc.documentElement.className} ${pDoc.body?.className || ""}`.toLowerCase();
+          if (cls.includes("dark")) applyThemeClass("dark");
+          else if (cls.includes("light")) applyThemeClass("light");
+        } catch {}
+      }
+
+      function setupEmbedWatcher() {
+        if (state.embed !== "dsh" || window.parent === window) return;
+        syncParentTheme();
+        try {
+          const pDoc = window.parent.document;
+          const obs = new MutationObserver(() => syncParentTheme());
+          obs.observe(pDoc.documentElement, { attributes: true, attributeFilter: ["class", "style", "data-theme"] });
+          if (pDoc.body) {
+            obs.observe(pDoc.body, { attributes: true, attributeFilter: ["class", "style", "data-theme"] });
+          }
+        } catch {}
+      }
+
+      // ---- 提示与辅助 ----
       let toastTimer = 0;
       function showToast(text) {
         el.toast.textContent = text;
         el.toast.hidden = false;
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => { el.toast.hidden = true; }, 2600);
+        toastTimer = setTimeout(() => { el.toast.hidden = true; }, 2400);
       }
 
       function showError(msg) {
         if (!msg) {
           el.globalError.hidden = true;
-          el.globalError.textContent = "";
+          el.globalErrorText.textContent = "";
           return;
         }
         el.globalError.hidden = false;
-        el.globalError.textContent = msg;
+        el.globalErrorText.textContent = msg;
+      }
+
+      function showAgentsNotice(text, kind = "info") {
+        if (!text) {
+          el.agentsNotice.hidden = true;
+          return;
+        }
+        el.agentsNotice.className = `banner inline ${kind}`;
+        el.agentsNoticeText.textContent = text;
+        el.agentsNotice.hidden = false;
       }
 
       function escHtml(value) {
@@ -876,15 +1990,86 @@
       }
 
       function renderInlineMarkdown(escapedLine) {
-        let out = escapedLine.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
-        out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+        const codeTokens = [];
+        let out = escapedLine.replace(/`([^`]+)`/g, (_, code) => {
+          const idx = codeTokens.length;
+          codeTokens.push(`<code class="inline-code">${code}</code>`);
+          return `\x00CODE${idx}\x00`;
+        });
         out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, label, url) => {
           const checked = safeUrl(url.replace(/&amp;/g, "&"));
           return checked
             ? `<a href="${escHtml(checked)}" data-ext-link="${escHtml(checked)}" rel="noopener noreferrer">${label}</a>`
             : label;
         });
+        out = out.replace(/(^|[\s(>])(https?:\/\/[^\s<)"]+)/g, (m, pre, url) => {
+          const cleaned = url.replace(/[.,;!?)]+$/, "");
+          const tail = url.slice(cleaned.length);
+          const checked = safeUrl(cleaned.replace(/&amp;/g, "&"));
+          if (!checked) return m;
+          return `${pre}<a href="${escHtml(checked)}" data-ext-link="${escHtml(checked)}" rel="noopener noreferrer">${cleaned}</a>${tail}`;
+        });
+        out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+        out = out.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, "$1<em>$2</em>");
+        out = out.replace(/\x00CODE(\d+)\x00/g, (_, idx) => codeTokens[Number(idx)] || "");
         return out;
+      }
+
+      function renderTableBlock(lines) {
+        if (lines.length < 2) return null;
+        if (!/^\s*\|?[\s:|-]+\|[\s:|-]*$/.test(lines[1])) return null;
+        const parseCells = (line) => line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
+        const headers = parseCells(lines[0]);
+        if (!headers.length) return null;
+        const thead = `<thead><tr>${headers.map((h) => `<th>${renderInlineMarkdown(escHtml(h))}</th>`).join("")}</tr></thead>`;
+        const rows = lines.slice(2).map((line) => {
+          const cells = parseCells(line);
+          return `<tr>${headers.map((_, i) => `<td>${renderInlineMarkdown(escHtml(cells[i] ?? ""))}</td>`).join("")}</tr>`;
+        }).join("");
+        return `<table>${thead}<tbody>${rows}</tbody></table>`;
+      }
+
+      function renderPlainMarkdownBlock(block) {
+        const lines = block.split("\n");
+        if (lines.every((l) => /^\s*(?:-{3,}|\*{3,})\s*$/.test(l))) {
+          return "<hr />";
+        }
+        if (lines.every((l) => /^\s*[-*]\s+/.test(l))) {
+          return `<ul>${lines.map((l) => `<li>${renderInlineMarkdown(escHtml(l.replace(/^\s*[-*]\s+/, "")))}</li>`).join("")}</ul>`;
+        }
+        if (lines.every((l) => /^\s*\d+\.\s+/.test(l))) {
+          return `<ol>${lines.map((l) => `<li>${renderInlineMarkdown(escHtml(l.replace(/^\s*\d+\.\s+/, "")))}</li>`).join("")}</ol>`;
+        }
+        if (lines.every((l) => /^\s*>\s?/.test(l))) {
+          const inner = lines.map((l) => renderInlineMarkdown(escHtml(l.replace(/^\s*>\s?/, "")))).join("<br>");
+          return `<blockquote>${inner}</blockquote>`;
+        }
+        if (lines.every((l) => l.includes("|"))) {
+          const tbl = renderTableBlock(lines);
+          if (tbl) return tbl;
+        }
+        const out = [];
+        let pBuf = [];
+        const flushP = () => {
+          if (!pBuf.length) return;
+          out.push(`<p>${pBuf.map((l) => renderInlineMarkdown(escHtml(l))).join("<br>")}</p>`);
+          pBuf = [];
+        };
+        for (const line of lines) {
+          const hMatch = line.match(/^\s*(#{1,3})\s+(.+)$/);
+          if (hMatch) {
+            flushP();
+            const level = hMatch[1].length;
+            out.push(`<h${level}>${renderInlineMarkdown(escHtml(hMatch[2]))}</h${level}>`);
+          } else if (/^\s*(?:-{3,}|\*{3,})\s*$/.test(line)) {
+            flushP();
+            out.push("<hr />");
+          } else {
+            pBuf.push(line);
+          }
+        }
+        flushP();
+        return out.join("");
       }
 
       function renderMarkdownSafe(text) {
@@ -896,14 +2081,8 @@
           if (plain) {
             const blocks = plain.split(/\n{2,}/);
             for (const block of blocks) {
-              const lines = block.split("\n");
-              if (lines.every((l) => /^\s*[-*]\s+/.test(l))) {
-                const items = lines.map((l) => `<li>${renderInlineMarkdown(escHtml(l.replace(/^\s*[-*]\s+/, "")))}</li>`).join("");
-                chunks.push(`<ul>${items}</ul>`);
-              } else {
-                const body = lines.map((l) => renderInlineMarkdown(escHtml(l))).join("<br>");
-                chunks.push(`<p>${body}</p>`);
-              }
+              if (!block.trim()) continue;
+              chunks.push(renderPlainMarkdownBlock(block));
             }
           }
           if (i + 2 < parts.length) {
@@ -918,8 +2097,10 @@
       }
 
       function avatarColor(bot) {
-        const palette = ["#2563eb", "#7c3aed", "#059669", "#d97706", "#db2777", "#0891b2"];
-        if (bot?.avatarColor && /^#[0-9a-fA-F]{3,8}$/.test(bot.avatarColor)) return bot.avatarColor;
+        const raw = String(bot?.avatarColor || "").trim().toLowerCase();
+        if (AVATAR_COLORS[raw]) return AVATAR_COLORS[raw];
+        if (/^#[0-9a-f]{3,8}$/i.test(raw)) return raw;
+        const palette = ["#2563eb", "#7c3aed", "#059669", "#d97706", "#db2777", "#0891b2", "#4f46e5", "#475569"];
         const seed = String(bot?.name || bot?.id || "G");
         let hash = 0;
         for (let i = 0; i < seed.length; i++) hash = ((hash << 5) - hash + seed.charCodeAt(i)) | 0;
@@ -929,11 +2110,51 @@
       function formatTime(ms) {
         if (!ms) return "";
         try {
-          const d = new Date(Number(ms));
-          return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+          return new Date(Number(ms)).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
         } catch {
           return "";
         }
+      }
+
+      function formatDayKey(ms) {
+        if (!ms) return "";
+        const d = new Date(Number(ms));
+        if (Number.isNaN(d.getTime())) return "";
+        return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+      }
+
+      function formatDayLabel(ms) {
+        const d = new Date(Number(ms));
+        if (Number.isNaN(d.getTime())) return "";
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+        const target = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+        const diffDays = Math.round((today - target) / 86400000);
+        if (diffDays === 0) return "今天";
+        if (diffDays === 1) return "昨天";
+        if (d.getFullYear() === now.getFullYear()) return `${d.getMonth() + 1}月${d.getDate()}日`;
+        return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
+      }
+
+      function formatRelativeTime(ms) {
+        if (!ms) return "";
+        const n = Number(ms);
+        if (!Number.isFinite(n) || n <= 0) return "";
+        const diff = Math.max(0, Date.now() - n);
+        const min = Math.floor(diff / 60000);
+        if (min < 1) return "刚刚";
+        if (min < 60) return `${min}分钟前`;
+        const hrs = Math.floor(min / 60);
+        if (hrs < 24) return `${hrs}小时前`;
+        const days = Math.floor(hrs / 24);
+        if (days === 1) return "昨天";
+        if (days < 7) return `${days}天前`;
+        const d = new Date(n);
+        return `${d.getMonth() + 1}/${d.getDate()}`;
+      }
+
+      function isNarrowViewport() {
+        return el.shell.clientWidth > 0 && el.shell.clientWidth < 680;
       }
 
       // ---- 宿主通信桥 ----
@@ -944,9 +2165,7 @@
       function applyHostContext(ctx) {
         if (!ctx || typeof ctx !== "object") return;
         if (ctx.theme === "dark" || ctx.theme === "light") {
-          document.documentElement.classList.toggle("dark", ctx.theme === "dark");
-          document.documentElement.classList.toggle("light", ctx.theme === "light");
-          document.documentElement.style.colorScheme = ctx.theme;
+          applyThemeClass(ctx.theme);
         }
         const vars = ctx.styles && ctx.styles.variables;
         if (vars && typeof vars === "object") {
@@ -1053,6 +2272,7 @@
         }
         if (Array.isArray(payload.bots)) {
           state.bots = payload.bots;
+          state.botsLoaded = true;
           state.authOk = payload.ok !== false;
           state.authSource = payload.authSource || state.authSource;
           updateStatusUi();
@@ -1116,7 +2336,7 @@
         if (initPromise) return initPromise;
         initPromise = (async () => {
           const res = await mcpRequest("ui/initialize", {
-            appInfo: { name: "grok-bot", version: "0.3.1" },
+            appInfo: { name: "grok-bot", version: PANEL_VERSION },
             appCapabilities: {},
             protocolVersion: "2026-01-26",
           });
@@ -1131,29 +2351,76 @@
         return initPromise;
       }
 
+      // ---- 页内确认弹窗 ----
+      function openConfirmModal({ title, body, items = [], confirmLabel = "确认", danger = false }) {
+        return new Promise((resolve) => {
+          state.modalResolve = resolve;
+          el.modalTitle.textContent = title;
+          el.modalBody.textContent = body;
+          el.modalList.innerHTML = "";
+          if (items.length) {
+            el.modalList.hidden = false;
+            for (const name of items) {
+              const chip = document.createElement("span");
+              chip.className = "badge";
+              chip.textContent = name;
+              el.modalList.appendChild(chip);
+            }
+          } else {
+            el.modalList.hidden = true;
+          }
+          el.modalConfirmBtn.textContent = confirmLabel;
+          el.modalConfirmBtn.className = `btn ${danger ? "danger" : "primary"}`;
+          el.confirmModal.hidden = false;
+          el.modalCancelBtn.focus();
+        });
+      }
+
+      function closeConfirmModal(accepted) {
+        if (el.confirmModal.hidden) return;
+        el.confirmModal.hidden = true;
+        const res = state.modalResolve;
+        state.modalResolve = null;
+        if (res) res(Boolean(accepted));
+      }
+
       // ---- 顶层工作区切换 ----
       function switchWorkspace(target) {
         state.workspace = target === "agents" ? "agents" : "bots";
         for (const btn of el.topNavSeg.querySelectorAll(".nav-btn")) {
-          btn.classList.toggle("active", btn.dataset.workspace === state.workspace);
+          const active = btn.dataset.workspace === state.workspace;
+          btn.classList.toggle("active", active);
+          btn.setAttribute("aria-selected", active ? "true" : "false");
         }
         el.botsWorkspace.hidden = state.workspace !== "bots";
         el.agentsWorkspace.hidden = state.workspace !== "agents";
       }
 
       // ---- Bot 会话渲染 ----
+      function updateComposerState() {
+        const bot = currentBot();
+        const ready = Boolean(bot && state.authOk === true);
+        el.composerInput.disabled = !ready;
+        const hasText = Boolean(el.composerInput.value.trim());
+        el.sendBtn.disabled = !ready || state.sending || !hasText;
+      }
+
       function updateStatusUi() {
         el.statusDot.classList.remove("ok", "err");
         if (state.authOk === true) {
           el.statusDot.classList.add("ok");
           const teamCount = state.bots.filter((b) => b.kind === "team").length;
-          el.statusText.textContent = `${state.bots.length} 个会话（含 ${teamCount} 个团队）`;
+          el.statusText.textContent = `已连接 · ${state.bots.length} 个会话`;
+          el.sideFooterText.textContent = `${state.bots.length} 个会话（含 ${teamCount} 个团队）`;
         } else if (state.authOk === false) {
           el.statusDot.classList.add("err");
-          el.statusText.textContent = "未检测到 Grok Bot 登录";
+          el.statusText.textContent = "未登录";
+          el.sideFooterText.textContent = "未检测到 Grok Bot 登录";
         } else {
           el.statusText.textContent = "连接中…";
+          el.sideFooterText.textContent = "正在读取本机凭据…";
         }
+        updateComposerState();
       }
 
       function currentBot() {
@@ -1171,22 +2438,47 @@
         });
       }
 
+      function renderSkeletonList() {
+        el.botList.innerHTML = "";
+        for (let i = 0; i < 6; i++) {
+          const row = document.createElement("div");
+          row.className = "skel-item";
+          row.innerHTML = '<div class="skel-avatar"></div><div class="skel-lines"><div class="skel-line w-60"></div><div class="skel-line w-85"></div></div>';
+          el.botList.appendChild(row);
+        }
+      }
+
       function renderBotList() {
+        const total = state.bots.length;
+        const teamCnt = state.bots.filter((b) => b.kind === "team").length;
+        const botCnt = total - teamCnt;
+        el.countAll.textContent = state.botsLoaded ? String(total) : "";
+        el.countBot.textContent = state.botsLoaded ? String(botCnt) : "";
+        el.countTeam.textContent = state.botsLoaded ? String(teamCnt) : "";
+
+        if (!state.botsLoaded) {
+          renderSkeletonList();
+          return;
+        }
+
         const items = filteredBots();
         el.botList.innerHTML = "";
         if (!items.length) {
           const empty = document.createElement("div");
           empty.className = "empty-state";
-          empty.style.padding = "24px 10px";
+          empty.style.padding = "28px 12px";
           empty.textContent = state.bots.length ? "没有匹配的 Bot" : "暂无 Bot";
           el.botList.appendChild(empty);
           return;
         }
         for (const bot of items) {
+          const active = bot.id === state.selectedBotId;
           const btn = document.createElement("button");
           btn.type = "button";
-          btn.className = `bot-item${bot.id === state.selectedBotId ? " active" : ""}`;
+          btn.className = `bot-item${active ? " active" : ""}`;
           btn.dataset.botId = bot.id;
+          btn.setAttribute("role", "option");
+          btn.setAttribute("aria-selected", active ? "true" : "false");
 
           const av = document.createElement("div");
           av.className = "avatar";
@@ -1198,17 +2490,31 @@
 
           const titleRow = document.createElement("div");
           titleRow.className = "bot-title-row";
+
+          const nameWrap = document.createElement("div");
+          nameWrap.className = "bot-name-wrap";
           const nameSpan = document.createElement("span");
           nameSpan.className = "bot-name";
           nameSpan.textContent = bot.name;
-          const badge = document.createElement("span");
-          badge.className = `badge${bot.kind === "team" ? " team" : ""}`;
-          badge.textContent = bot.kind === "team" ? "团队" : "Bot";
-          titleRow.append(nameSpan, badge);
+          nameWrap.appendChild(nameSpan);
+
+          if (bot.kind === "team") {
+            const badge = document.createElement("span");
+            badge.className = "badge team";
+            badge.textContent = "团队";
+            nameWrap.appendChild(badge);
+          }
+
+          const timeSpan = document.createElement("span");
+          timeSpan.className = "bot-time num";
+          timeSpan.textContent = formatRelativeTime(bot.updatedAtMs);
+
+          titleRow.append(nameWrap, timeSpan);
 
           const desc = document.createElement("div");
-          desc.className = "bot-desc";
-          desc.textContent = bot.description || bot.shortId || bot.id;
+          const cleanDesc = String(bot.description || "").replace(/\s+/g, " ").trim();
+          desc.className = `bot-desc${cleanDesc ? "" : " muted"}`;
+          desc.textContent = cleanDesc || "暂无简介";
 
           meta.append(titleRow, desc);
           btn.append(av, meta);
@@ -1216,41 +2522,114 @@
         }
       }
 
+      function computeMessagesSignature(botId, all, waitObj) {
+        const tail = all.length ? all[all.length - 1] : null;
+        const waitPart = waitObj && waitObj.botId === botId
+          ? `${waitObj.waitId}|${waitObj.note}|${waitObj.repliesLen || 0}`
+          : "none";
+        return `${botId}|${all.length}|${tail ? `${tail.role}:${tail.seq || ""}:${tail.timestampMs || ""}:${(tail.text || "").length}` : "empty"}|${waitPart}`;
+      }
+
+      function isNearBottom(node, threshold = 64) {
+        return node.scrollHeight - node.scrollTop - node.clientHeight <= threshold;
+      }
+
+      function scrollMessagesToBottom(smooth = false) {
+        el.messagesList.scrollTo({
+          top: el.messagesList.scrollHeight,
+          behavior: smooth ? "smooth" : "auto",
+        });
+        el.jumpBottomBtn.hidden = true;
+      }
+
+      function updateTypingElapsed() {
+        const span = document.getElementById("typingElapsed");
+        if (!span || !state.activeWait?.sentAt) return;
+        const sec = Math.max(0, Math.floor((Date.now() - state.activeWait.sentAt) / 1000));
+        span.textContent = sec > 0 ? `${sec}s` : "";
+      }
+
       function renderMessages() {
         const bot = currentBot();
-        el.messagesList.innerHTML = "";
-        if (!bot) return;
+        if (!bot) {
+          el.messagesList.innerHTML = "";
+          state.lastMsgSig = "";
+          return;
+        }
         const remote = state.messagesByBot.get(bot.id) || [];
         const opt = state.optimisticByBot.get(bot.id) || [];
         const all = [...remote, ...opt];
-        if (!all.length) {
-          const empty = document.createElement("div");
-          empty.className = "empty-state";
-          empty.innerHTML = "<strong>暂无历史消息</strong><span>在下方输入第一句话即可开始和这个 Bot 对话。</span>";
-          el.messagesList.appendChild(empty);
+        const sig = computeMessagesSignature(bot.id, all, state.activeWait);
+        if (sig === state.lastMsgSig && !state.forceScrollBottom) {
+          updateTypingElapsed();
           return;
         }
-        for (const msg of all) {
-          const row = document.createElement("div");
-          row.className = `msg-row ${msg.role}${msg.isProgress ? " progress" : ""}`;
 
-          const meta = document.createElement("div");
-          meta.className = "msg-meta";
-          const who = document.createElement("span");
-          who.textContent = msg.role === "user" ? "我" : bot.name;
-          meta.appendChild(who);
-          const timeText = formatTime(msg.timestampMs);
-          if (timeText) {
-            const ts = document.createElement("span");
-            ts.textContent = timeText;
-            meta.appendChild(ts);
+        const wasNearBottom = isNearBottom(el.messagesList) || el.messagesList.childElementCount === 0;
+        const hadMessages = el.messagesList.childElementCount > 0;
+        state.lastMsgSig = sig;
+        el.messagesList.innerHTML = "";
+
+        const waitingThisBot = Boolean(state.activeWait && state.activeWait.botId === bot.id);
+
+        if (!all.length && !waitingThisBot) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.innerHTML = "<strong>暂无历史消息</strong><span>在下方输入第一句话，即可开始与这个 Bot 对话。</span>";
+          el.messagesList.appendChild(empty);
+          el.jumpBottomBtn.hidden = true;
+          state.forceScrollBottom = false;
+          return;
+        }
+
+        let prevDay = "";
+        let prevRole = "";
+        let prevTs = 0;
+
+        for (const msg of all) {
+          const dayKey = formatDayKey(msg.timestampMs);
+          if (dayKey && dayKey !== prevDay) {
+            prevDay = dayKey;
+            prevRole = "";
+            const sep = document.createElement("div");
+            sep.className = "date-sep";
+            sep.innerHTML = `<span>${escHtml(formatDayLabel(msg.timestampMs))}</span>`;
+            el.messagesList.appendChild(sep);
+          }
+
+          const ts = Number(msg.timestampMs || 0);
+          const sameGroup = Boolean(
+            prevRole === msg.role
+            && !msg.isProgress
+            && ts && prevTs && Math.abs(ts - prevTs) <= 180000
+          );
+          prevRole = msg.isProgress ? "" : msg.role;
+          if (ts) prevTs = ts;
+
+          const row = document.createElement("div");
+          row.className = `msg-row ${msg.role}${msg.isProgress ? " progress" : ""}${sameGroup ? " grouped" : ""}`;
+
+          if (!sameGroup) {
+            const meta = document.createElement("div");
+            meta.className = "msg-meta";
+            const who = document.createElement("span");
+            who.textContent = msg.role === "user" ? "我" : bot.name;
+            meta.appendChild(who);
+            const timeText = formatTime(msg.timestampMs);
+            if (timeText) {
+              const tsEl = document.createElement("span");
+              tsEl.className = "num";
+              tsEl.textContent = timeText;
+              meta.appendChild(tsEl);
+            }
+            row.appendChild(meta);
           }
 
           const bubble = document.createElement("div");
           bubble.className = "bubble";
           bubble.innerHTML = renderMarkdownSafe(msg.text);
+          row.appendChild(bubble);
 
-          row.append(meta, bubble);
           if (msg.role === "bot" && !msg.isProgress) {
             const actions = document.createElement("div");
             actions.className = "msg-actions";
@@ -1269,7 +2648,37 @@
           }
           el.messagesList.appendChild(row);
         }
-        el.messagesList.scrollTop = el.messagesList.scrollHeight;
+
+        if (waitingThisBot) {
+          const row = document.createElement("div");
+          row.className = "msg-row bot";
+          const typing = document.createElement("div");
+          typing.className = "typing-bubble";
+          const dots = document.createElement("span");
+          dots.className = "typing-dots";
+          dots.innerHTML = "<span></span><span></span><span></span>";
+          const note = document.createElement("span");
+          note.textContent = state.activeWait.note || "等待回复中…";
+          const elapsed = document.createElement("span");
+          elapsed.id = "typingElapsed";
+          elapsed.className = "num";
+          const checkBtn = document.createElement("button");
+          checkBtn.type = "button";
+          checkBtn.className = "mini-btn";
+          checkBtn.textContent = "立即刷新";
+          checkBtn.dataset.checkWait = "1";
+          typing.append(dots, note, elapsed, checkBtn);
+          row.appendChild(typing);
+          el.messagesList.appendChild(row);
+          updateTypingElapsed();
+        }
+
+        if (state.forceScrollBottom || wasNearBottom) {
+          scrollMessagesToBottom(false);
+        } else if (hadMessages) {
+          el.jumpBottomBtn.hidden = false;
+        }
+        state.forceScrollBottom = false;
       }
 
       function renderMemories() {
@@ -1292,8 +2701,23 @@
           box.className = "mem-item";
           const head = document.createElement("div");
           head.className = "mem-head";
-          const tags = document.createElement("span");
-          tags.textContent = [item.scopeLabel || item.scope, item.tierLabel || item.tier, item.learnedAt].filter(Boolean).join(" · ") || "记忆";
+
+          const tags = document.createElement("div");
+          tags.className = "mem-tags";
+          const scopeBadge = document.createElement("span");
+          scopeBadge.className = `badge${item.scope === "agent" ? " team" : ""}`;
+          scopeBadge.textContent = item.scopeLabel || (item.scope === "agent" ? "仅此 Bot" : "账号共用");
+          const tierBadge = document.createElement("span");
+          tierBadge.className = `badge${item.tier === "profile" ? " warn" : ""}`;
+          tierBadge.textContent = item.tierLabel || (item.tier === "profile" ? "指令" : "事实");
+          tags.append(scopeBadge, tierBadge);
+          if (item.learnedAt) {
+            const dt = document.createElement("span");
+            dt.className = "num";
+            dt.textContent = item.learnedAt;
+            tags.appendChild(dt);
+          }
+
           const forgetBtn = document.createElement("button");
           forgetBtn.type = "button";
           forgetBtn.className = "mini-btn";
@@ -1312,153 +2736,138 @@
       function renderActiveBot() {
         el.botsWorkspace.dataset.view = state.view;
         const bot = currentBot();
+        if (state.authOk === false && !bot) {
+          el.authGuideMain.hidden = false;
+          el.emptyMain.hidden = true;
+          el.chatSection.hidden = true;
+          updateComposerState();
+          return;
+        }
+        el.authGuideMain.hidden = true;
         if (!bot) {
           el.emptyMain.hidden = false;
           el.chatSection.hidden = true;
+          updateComposerState();
           return;
         }
         el.emptyMain.hidden = true;
         el.chatSection.hidden = false;
+
         el.chatAvatar.style.background = avatarColor(bot);
         el.chatAvatar.textContent = (bot.name || "G").slice(0, 1).toUpperCase();
         el.chatName.textContent = bot.name;
-        el.chatKindBadge.textContent = bot.kind === "team" ? "团队房间" : "Grok Bot";
-        el.chatKindBadge.className = `badge${bot.kind === "team" ? " team" : ""}`;
-        el.chatDesc.textContent = bot.description || bot.id;
+        el.chatKindBadge.hidden = bot.kind !== "team";
+        const cleanDesc = String(bot.description || "").replace(/\s+/g, " ").trim();
+        el.chatDesc.textContent = cleanDesc || (bot.kind === "team" ? "团队房间" : "Grok Bot 会话");
+        el.copyIdBtn.title = `复制 Bot ID (${bot.shortId || bot.id})`;
 
         const isTeam = bot.kind === "team";
         el.memoryTabBtn.hidden = isTeam;
         if (isTeam && state.tab === "memory") state.tab = "chat";
 
-        for (const btn of document.querySelectorAll(".seg-btn")) {
-          btn.classList.toggle("active", btn.dataset.tab === state.tab);
+        for (const btn of document.querySelectorAll("#tabSeg .seg-btn")) {
+          const active = btn.dataset.tab === state.tab;
+          btn.classList.toggle("active", active);
+          btn.setAttribute("aria-selected", active ? "true" : "false");
         }
         el.chatPane.hidden = state.tab !== "chat";
         el.memoryPane.hidden = state.tab !== "memory";
 
-        if (state.activeWait && state.activeWait.botId === bot.id) {
-          el.waitBanner.hidden = false;
-          el.waitBannerText.textContent = state.activeWait.note || "后台正在等待 Bot 回复…";
-        } else {
-          el.waitBanner.hidden = true;
-        }
+        updateComposerState();
         renderMessages();
       }
 
-      // ---- Agent 管理面板渲染 ----
-      function renderAgentsPanel() {
-        const scan = state.agentsScan;
-        if (!scan) {
-          el.agentsGrid.innerHTML = '<div class="empty-state">正在扫描本机 Agent 工具…</div>';
-          return;
+      // ---- Agent 接入管理渲染 ----
+      function buildAgentCard(ag) {
+        const card = document.createElement("article");
+        const isBusy = state.togglingAgentIds.has(ag.id);
+        card.className = `agent-card${ag.connected ? " connected" : ""}${ag.installed ? "" : " dim"}`;
+
+        const head = document.createElement("div");
+        head.className = "agent-head";
+
+        const titleWrap = document.createElement("div");
+        titleWrap.className = "agent-title-wrap";
+        const nameEl = document.createElement("span");
+        nameEl.className = "agent-name";
+        nameEl.textContent = ag.name;
+        const catBadge = document.createElement("span");
+        catBadge.className = "badge";
+        catBadge.textContent = ag.category === "ide" ? "IDE" : ag.category === "desktop" ? "桌面端" : "CLI";
+        titleWrap.append(nameEl, catBadge);
+
+        if (ag.connectionState === "partial") {
+          const pBadge = document.createElement("span");
+          pBadge.className = "badge warn";
+          pBadge.textContent = "部分接入";
+          titleWrap.appendChild(pBadge);
+        } else if (ag.supportStatus === "manual") {
+          const mBadge = document.createElement("span");
+          mBadge.className = "badge warn";
+          mBadge.textContent = "手动配置";
+          titleWrap.appendChild(mBadge);
         }
 
-        el.agentsNavPill.hidden = false;
-        el.agentsNavPill.textContent = `${scan.summary.connected}/${scan.summary.installed}`;
-
-        const s = scan.summary;
-        const authOk = scan.auth?.ok;
-        el.agentsSummary.innerHTML = [
-          { label: "本机已检测", val: `${s.installed} / ${s.total}` },
-          { label: "支持一键接入", val: String(s.autoSupported) },
-          { label: "当前已接入", val: String(s.connected) },
-          { label: "Grok Bot 登录", val: authOk ? `已就绪 (${scan.auth.source})` : "未就绪" },
-        ].map((item) => `<div class="stat-box"><span class="stat-label">${escHtml(item.label)}</span><span class="stat-val">${escHtml(item.val)}</span></div>`).join("");
-
-        const rows = state.agentsShowAll ? scan.agents : scan.agents.filter((a) => a.installed);
-        el.agentsGrid.innerHTML = "";
-        if (!rows.length) {
-          const empty = document.createElement("div");
-          empty.className = "empty-state";
-          empty.textContent = "未检测到本机支持的 Agent，可勾选右上角「显示未安装工具」查看完整列表。";
-          el.agentsGrid.appendChild(empty);
-          return;
+        const switchWrap = document.createElement("div");
+        switchWrap.className = "agent-switch-wrap";
+        if (isBusy) {
+          const sp = document.createElement("span");
+          sp.className = "mini-spin";
+          sp.setAttribute("aria-label", "正在切换");
+          switchWrap.appendChild(sp);
         }
 
-        for (const ag of rows) {
-          const card = document.createElement("article");
-          card.className = `agent-card${ag.connected ? " connected" : ""}${ag.installed ? "" : " dim"}`;
+        const switchLabel = document.createElement("label");
+        switchLabel.className = "switch";
+        switchLabel.title = !ag.installed
+          ? "本机未安装该工具"
+          : !ag.canToggle
+            ? (ag.statusDetail || "不支持一键开关")
+            : (ag.connected ? "点击断开接入" : "点击一键接入");
+        const input = document.createElement("input");
+        input.type = "checkbox";
+        input.setAttribute("role", "switch");
+        input.setAttribute("aria-label", `切换 ${ag.name} 接入状态`);
+        input.checked = Boolean(ag.connected);
+        input.disabled = state.agentsBusy || !ag.installed || !ag.canToggle;
+        input.dataset.agentToggle = ag.id;
+        const slider = document.createElement("span");
+        slider.className = "slider";
+        switchLabel.append(input, slider);
+        switchWrap.appendChild(switchLabel);
 
-          const head = document.createElement("div");
-          head.className = "agent-head";
+        head.append(titleWrap, switchWrap);
 
-          const titleCol = document.createElement("div");
-          titleCol.className = "agent-title-col";
+        const statusLine = document.createElement("div");
+        statusLine.className = "agent-status-line";
+        statusLine.textContent = ag.statusDetail || (ag.installed ? "已安装" : "未检测到安装");
 
-          const nameRow = document.createElement("div");
-          nameRow.className = "agent-name-row";
-          const nameEl = document.createElement("span");
-          nameEl.className = "agent-name";
-          nameEl.textContent = ag.name;
-          const catBadge = document.createElement("span");
-          catBadge.className = "badge";
-          catBadge.textContent = ag.category === "ide" ? "IDE" : ag.category === "desktop" ? "桌面端" : "CLI";
-          nameRow.append(nameEl, catBadge);
+        card.append(head, statusLine);
 
-          const badges = document.createElement("div");
-          badges.className = "agent-badges";
+        const hasDetails = Boolean(ag.frontendCapability || ag.configPath || (ag.linkedProviders && ag.linkedProviders.length) || ag.manualHint);
+        if (hasDetails) {
+          const details = document.createElement("details");
+          details.className = "agent-details";
+          if (ag.installed && ag.supportStatus === "manual") details.open = true;
 
-          const instBadge = document.createElement("span");
-          instBadge.className = `badge${ag.installed ? " ok" : ""}`;
-          instBadge.textContent = ag.installed ? "已安装" : "未检测到";
+          const summary = document.createElement("summary");
+          summary.textContent = "查看详情与配置路径 ▾";
+          details.appendChild(summary);
 
-          const supBadge = document.createElement("span");
-          supBadge.className = `badge${ag.supportStatus === "auto" ? " team" : ag.supportStatus === "manual" ? " warn" : ""}`;
-          supBadge.textContent = ag.supportStatus === "auto"
-            ? "支持一键接入"
-            : ag.supportStatus === "manual"
-              ? "支持手动接入"
-              : "暂不支持自动";
+          const body = document.createElement("div");
+          body.className = "agent-details-body";
 
-          const connBadge = document.createElement("span");
-          connBadge.className = `badge${ag.connectionState === "connected" ? " ok" : ag.connectionState === "partial" ? " warn" : ""}`;
-          connBadge.textContent = ag.connectionState === "connected"
-            ? "已接入"
-            : ag.connectionState === "partial"
-              ? "部分接入"
-              : ag.connectionState === "unsupported"
-                ? "仅 CLI 配合"
-                : ag.installed
-                  ? "未接入"
-                  : "未安装";
-
-          badges.append(instBadge, supBadge, connBadge);
-          titleCol.append(nameRow, badges);
-
-          const switchLabel = document.createElement("label");
-          switchLabel.className = "switch";
-          switchLabel.title = !ag.installed
-            ? "本机未安装该工具"
-            : !ag.canToggle
-              ? (ag.statusDetail || "不支持一键开关")
-              : (ag.connected ? "点击断开接入" : "点击一键接入");
-          const input = document.createElement("input");
-          input.type = "checkbox";
-          input.setAttribute("role", "switch");
-          input.checked = Boolean(ag.connected);
-          input.disabled = state.agentsBusy || !ag.installed || !ag.canToggle;
-          input.dataset.agentToggle = ag.id;
-          const slider = document.createElement("span");
-          slider.className = "slider";
-          switchLabel.append(input, slider);
-
-          head.append(titleCol, switchLabel);
-
-          const info = document.createElement("div");
-          info.className = "agent-info";
-          const detailLine = document.createElement("div");
-          detailLine.textContent = `状态：${ag.statusDetail}`;
-          const feLine = document.createElement("div");
-          feLine.textContent = `前端：${ag.frontendCapability}`;
-          info.append(detailLine, feLine);
-
-          if (ag.configPath) {
-            const pathLine = document.createElement("div");
-            pathLine.className = "agent-path";
-            pathLine.textContent = ag.configPath;
-            info.appendChild(pathLine);
+          if (ag.frontendCapability) {
+            const fe = document.createElement("div");
+            fe.textContent = `前端能力：${ag.frontendCapability}`;
+            body.appendChild(fe);
           }
-
+          if (ag.configPath) {
+            const path = document.createElement("div");
+            path.className = "agent-path";
+            path.textContent = ag.configPath;
+            body.appendChild(path);
+          }
           if (Array.isArray(ag.linkedProviders) && ag.linkedProviders.length) {
             const chips = document.createElement("div");
             chips.className = "linked-chips";
@@ -1468,11 +2877,8 @@
               chip.textContent = `${p.name} ${p.connected ? "✓" : "✗"}`;
               chips.appendChild(chip);
             }
-            info.appendChild(chips);
+            body.appendChild(chips);
           }
-
-          card.append(head, info);
-
           if (ag.manualHint) {
             const hintBox = document.createElement("div");
             hintBox.className = "hint-box";
@@ -1493,17 +2899,89 @@
             hintCode.className = "hint-code";
             hintCode.textContent = ag.manualHint;
             hintBox.append(hintTop, hintCode);
-            card.appendChild(hintBox);
+            body.appendChild(hintBox);
           }
 
-          el.agentsGrid.appendChild(card);
+          details.appendChild(body);
+          card.appendChild(details);
+        }
+
+        return card;
+      }
+
+      function renderAgentsPanel() {
+        const scan = state.agentsScan;
+        if (!scan) {
+          el.agentsContainer.innerHTML = '<div class="empty-state">正在扫描本机 Agent 工具…</div>';
+          return;
+        }
+
+        el.agentsNavPill.hidden = false;
+        el.agentsNavPill.textContent = `${scan.summary.connected}/${scan.summary.installed}`;
+
+        const s = scan.summary;
+        const authOk = scan.auth?.ok;
+        el.agentsStatsBar.innerHTML = [
+          { label: "本机已检测", val: `${s.installed} / ${s.total}` },
+          { label: "支持一键接入", val: String(s.autoSupported) },
+          { label: "当前已接入", val: String(s.connected) },
+          { label: "Grok Bot 登录", val: authOk ? `已就绪 (${scan.auth.source})` : "未就绪" },
+        ].map((item) => `<div class="stat-cell"><span class="stat-label">${escHtml(item.label)}</span><span class="stat-val num">${escHtml(item.val)}</span></div>`).join("");
+
+        el.enableAllAgentsBtn.disabled = state.agentsBusy;
+        el.disableAllAgentsBtn.disabled = state.agentsBusy;
+        el.rescanAgentsBtn.disabled = state.agentsBusy;
+        el.rescanAgentsBtn.classList.toggle("spin", state.agentsBusy);
+
+        const connected = [];
+        const readyToConnect = [];
+        const manualOrCli = [];
+        const uninstalled = [];
+
+        for (const ag of scan.agents) {
+          if (!ag.installed) uninstalled.push(ag);
+          else if (ag.connected) connected.push(ag);
+          else if (ag.supportStatus === "auto") readyToConnect.push(ag);
+          else manualOrCli.push(ag);
+        }
+
+        el.agentsContainer.innerHTML = "";
+
+        const appendGroup = (title, list) => {
+          if (!list.length) return;
+          const sec = document.createElement("section");
+          sec.className = "agents-group";
+          const hdr = document.createElement("div");
+          hdr.className = "group-header";
+          hdr.innerHTML = `<span>${escHtml(title)}</span><span class="badge num">${list.length}</span>`;
+          const grid = document.createElement("div");
+          grid.className = "agents-grid";
+          for (const ag of list) grid.appendChild(buildAgentCard(ag));
+          sec.append(hdr, grid);
+          el.agentsContainer.appendChild(sec);
+        };
+
+        appendGroup("已接入", connected);
+        appendGroup("可一键接入", readyToConnect);
+        appendGroup("需手动配置 / 仅 CLI 配合", manualOrCli);
+
+        if (uninstalled.length) {
+          const fold = document.createElement("details");
+          fold.className = "uninstalled-fold";
+          const summary = document.createElement("summary");
+          summary.innerHTML = `<span>未安装的 Agent 工具（${uninstalled.length}）</span><span>展开查看 ▾</span>`;
+          const grid = document.createElement("div");
+          grid.className = "agents-grid";
+          for (const ag of uninstalled) grid.appendChild(buildAgentCard(ag));
+          fold.append(summary, grid);
+          el.agentsContainer.appendChild(fold);
         }
       }
 
       async function loadAgents(quiet = false) {
         if (!quiet) {
           state.agentsBusy = true;
-          el.rescanAgentsBtn.disabled = true;
+          renderAgentsPanel();
         }
         try {
           const data = await callTool("grok_bot_agents_scan", {});
@@ -1515,22 +2993,42 @@
           }
           el.agentsNavPill.hidden = false;
           el.agentsNavPill.textContent = `${data.summary.connected}/${data.summary.installed}`;
+          state.agentsBusy = false;
           if (state.workspace === "agents") renderAgentsPanel();
         } catch (err) {
-          if (!quiet) {
-            el.agentsNotice.hidden = false;
-            el.agentsNotice.textContent = `扫描失败：${err.message || String(err)}`;
-          }
-        } finally {
           state.agentsBusy = false;
-          el.rescanAgentsBtn.disabled = false;
+          if (!quiet) {
+            showAgentsNotice(`扫描失败：${err.message || String(err)}`, "error");
+            renderAgentsPanel();
+          }
         }
       }
 
       async function handleToggleAgent(agentId, enabled) {
+        if (agentId === "all") {
+          const targets = (state.agentsScan?.agents || [])
+            .filter((a) => a.installed && a.canToggle && Boolean(a.connected) !== enabled)
+            .map((a) => a.name);
+          if (!targets.length) {
+            showToast(enabled ? "已检测的工具均已接入" : "当前没有已接入的一键工具");
+            return;
+          }
+          const ok = await openConfirmModal({
+            title: enabled ? "确认批量接入所有已安装 Agent？" : "确认断开所有已接入 Agent？",
+            body: enabled
+              ? "将向以下工具的配置文件写入 grok-bot MCP 服务（修改前自动备份原配置，保留其它 MCP 服务）："
+              : "将从以下工具的配置中移除或禁用 grok-bot（修改前自动备份原配置）：",
+            items: targets,
+            confirmLabel: enabled ? `接入 ${targets.length} 个工具` : `断开 ${targets.length} 个工具`,
+            danger: !enabled,
+          });
+          if (!ok) return;
+        }
+
         state.agentsBusy = true;
+        if (agentId !== "all") state.togglingAgentIds.add(agentId);
         renderAgentsPanel();
-        el.agentsNotice.hidden = true;
+        showAgentsNotice("");
         try {
           const res = await callTool("grok_bot_agent_toggle", { agent: agentId, enabled });
           if (res.scan) state.agentsScan = res.scan;
@@ -1539,23 +3037,21 @@
           if (agentId === "all") {
             const okCount = (res.results || []).filter((r) => r.ok).length;
             const note = `${enabled ? "已批量接入" : "已批量断开"} ${okCount} 个 Agent。请重启对应工具会话以生效。`;
-            el.agentsNotice.hidden = false;
-            el.agentsNotice.textContent = note;
+            showAgentsNotice(note, "success");
             showToast(note);
           } else {
             const name = res.agent?.name || agentId;
             const hint = res.restartHint ? `（${res.restartHint}）` : "";
             const note = `${name} ${enabled ? "已开启接入" : "已断开接入"}${hint}`;
-            el.agentsNotice.hidden = false;
-            el.agentsNotice.textContent = note;
+            showAgentsNotice(note, "success");
             showToast(note);
           }
         } catch (err) {
-          el.agentsNotice.hidden = false;
-          el.agentsNotice.textContent = `操作失败：${err.message || String(err)}`;
+          showAgentsNotice(`操作失败：${err.message || String(err)}`, "error");
           await loadAgents(true);
         } finally {
           state.agentsBusy = false;
+          state.togglingAgentIds.delete(agentId);
           renderAgentsPanel();
         }
       }
@@ -1563,15 +3059,17 @@
       // ---- Bot 会话操作 ----
       async function loadBots(preferredBot) {
         el.refreshBotsBtn.disabled = true;
+        el.refreshBotsBtn.classList.add("spin");
         showError("");
         try {
           const data = await callTool("grok_bot_panel", preferredBot ? { bot: preferredBot } : {});
+          state.botsLoaded = true;
           if (data?.ok === false) {
             state.authOk = false;
             state.bots = [];
             updateStatusUi();
             renderBotList();
-            showError(data.reason || "未读取到本机 Grok Bot 登录");
+            renderActiveBot();
             return;
           }
           state.authOk = true;
@@ -1579,21 +3077,27 @@
           state.bots = Array.isArray(data.bots) ? data.bots : [];
           updateStatusUi();
           if (data.selectedBot?.id) {
-            state.selectedBotId = data.selectedBot.id;
-            state.messagesByBot.set(data.selectedBot.id, data.messages || []);
-            if (preferredBot) state.view = "chat";
-          } else if (state.bots.length && !state.selectedBotId) {
+            if (preferredBot || !isNarrowViewport()) {
+              state.selectedBotId = data.selectedBot.id;
+              state.messagesByBot.set(data.selectedBot.id, data.messages || []);
+              if (preferredBot) state.view = "chat";
+            }
+          } else if (state.bots.length && !state.selectedBotId && !isNarrowViewport()) {
             state.selectedBotId = state.bots[0].id;
             await loadSession(state.selectedBotId);
           }
           renderBotList();
           renderActiveBot();
         } catch (err) {
+          state.botsLoaded = true;
           state.authOk = false;
           updateStatusUi();
+          renderBotList();
+          renderActiveBot();
           showError(err.message || String(err));
         } finally {
           el.refreshBotsBtn.disabled = false;
+          el.refreshBotsBtn.classList.remove("spin");
         }
       }
 
@@ -1601,6 +3105,7 @@
         const target = botId || state.selectedBotId;
         if (!target) return;
         el.refreshChatBtn.disabled = true;
+        el.refreshChatBtn.classList.add("spin");
         try {
           const data = await callTool("grok_bot_session_messages", { bot: target, limit: 50 });
           state.messagesByBot.set(data.id, data.messages || []);
@@ -1610,6 +3115,7 @@
           showError(err.message || String(err));
         } finally {
           el.refreshChatBtn.disabled = false;
+          el.refreshChatBtn.classList.remove("spin");
         }
       }
 
@@ -1618,6 +3124,8 @@
         state.view = "chat";
         state.memories = [];
         state.memoryNote = "";
+        state.forceScrollBottom = true;
+        state.lastMsgSig = "";
         renderBotList();
         renderActiveBot();
         syncModelContext(currentBot());
@@ -1625,6 +3133,14 @@
       }
 
       let waitTimer = 0;
+      let elapsedTimer = 0;
+      function stopWaitTimers() {
+        clearTimeout(waitTimer);
+        clearInterval(elapsedTimer);
+        waitTimer = 0;
+        elapsedTimer = 0;
+      }
+
       async function pollWaitOnce() {
         const active = state.activeWait;
         if (!active) return;
@@ -1633,7 +3149,8 @@
           if (job.status === "pending") {
             active.note = job.replies?.length
               ? `已收到 ${job.replies.length} 条片段，仍在等待完成…`
-              : (job.note || "后台正在等待 Bot 回复…");
+              : (job.note || "等待回复中…");
+            active.repliesLen = job.replies?.length || 0;
             if (job.replies?.length) {
               state.optimisticByBot.set(active.botId, [
                 { role: "user", text: active.sentText, timestampMs: active.sentAt },
@@ -1645,22 +3162,31 @@
             return;
           }
           state.activeWait = null;
-          clearTimeout(waitTimer);
+          stopWaitTimers();
           if (job.status === "error") showError(job.error || "回复失败");
           else if (active.onDone) active.onDone(job);
+          state.forceScrollBottom = true;
           await loadSession(active.botId);
         } catch (err) {
           state.activeWait = null;
+          stopWaitTimers();
           showError(err.message || String(err));
           renderActiveBot();
         }
       }
 
+      function autoResizeComposer() {
+        const ta = el.composerInput;
+        ta.style.height = "auto";
+        ta.style.height = `${Math.min(ta.scrollHeight, 180)}px`;
+      }
+
       async function sendCurrentMessage() {
         const bot = currentBot();
         const text = el.composerInput.value.trim();
-        if (!bot || !text) return;
-        el.sendBtn.disabled = true;
+        if (!bot || !text || state.sending) return;
+        state.sending = true;
+        updateComposerState();
         showError("");
         try {
           const toolName = state.sendMode === "computer" ? "grok_bot_computer" : "grok_bot_ask";
@@ -1669,32 +3195,55 @@
             : { bot: bot.id, text };
           const job = await callTool(toolName, args);
           el.composerInput.value = "";
+          autoResizeComposer();
           state.optimisticByBot.set(bot.id, [{ role: "user", text, timestampMs: Date.now() }]);
           state.activeWait = {
             waitId: job.waitId,
             botId: bot.id,
             sentText: text,
             sentAt: Date.now(),
-            note: job.note || "已发送，正在等待回复…",
+            note: job.note || "已发送，等待回复…",
+            repliesLen: 0,
           };
+          state.forceScrollBottom = true;
           renderActiveBot();
-          clearTimeout(waitTimer);
+          stopWaitTimers();
+          elapsedTimer = setInterval(updateTypingElapsed, 1000);
           waitTimer = setTimeout(pollWaitOnce, 1800);
         } catch (err) {
           showError(err.message || String(err));
         } finally {
-          el.sendBtn.disabled = false;
+          state.sending = false;
+          updateComposerState();
         }
       }
 
       async function waitForExtraJob(waitId, onDone) {
-        clearTimeout(waitTimer);
-        state.activeWait = { waitId, botId: state.selectedBotId, sentText: "", sentAt: Date.now(), note: "云端处理中…", onDone };
+        stopWaitTimers();
+        state.activeWait = {
+          waitId,
+          botId: state.selectedBotId,
+          sentText: "",
+          sentAt: Date.now(),
+          note: "云端处理中…",
+          repliesLen: 0,
+          onDone,
+        };
         renderActiveBot();
+        elapsedTimer = setInterval(updateTypingElapsed, 1000);
         await pollWaitOnce();
       }
 
       // ---- 事件绑定 ----
+      el.themeBtn.addEventListener("click", () => {
+        const order = ["system", "light", "dark"];
+        const next = order[(order.indexOf(state.themePref) + 1) % order.length];
+        state.themePref = next;
+        try { localStorage.setItem(THEME_STORAGE_KEY, next); } catch {}
+        applyThemeClass(next);
+        renderThemeButton();
+      });
+
       el.topNavSeg.addEventListener("click", (e) => {
         const btn = e.target.closest(".nav-btn");
         if (!btn) return;
@@ -1703,51 +3252,98 @@
         if (target === "agents") loadAgents();
       });
 
+      el.globalErrorClose.addEventListener("click", () => showError(""));
+      el.agentsNoticeClose.addEventListener("click", () => showAgentsNotice(""));
+
+      el.copyDoctorBtn.addEventListener("click", async () => {
+        await navigator.clipboard?.writeText("grok-bot doctor");
+        showToast("已复制诊断命令");
+      });
+      el.retryAuthBtn.addEventListener("click", () => loadBots());
+      el.goAgentsFromAuthBtn.addEventListener("click", () => {
+        switchWorkspace("agents");
+        loadAgents();
+      });
+
       el.rescanAgentsBtn.addEventListener("click", () => loadAgents());
       el.enableAllAgentsBtn.addEventListener("click", () => handleToggleAgent("all", true));
       el.disableAllAgentsBtn.addEventListener("click", () => handleToggleAgent("all", false));
-      el.showAllAgentsChk.addEventListener("change", () => {
-        state.agentsShowAll = el.showAllAgentsChk.checked;
-        renderAgentsPanel();
-      });
 
-      el.agentsGrid.addEventListener("change", (e) => {
+      el.agentsContainer.addEventListener("change", (e) => {
         const input = e.target.closest("input[data-agent-toggle]");
         if (!input) return;
         handleToggleAgent(input.dataset.agentToggle, input.checked);
       });
 
-      el.agentsGrid.addEventListener("click", async (e) => {
+      el.agentsContainer.addEventListener("click", async (e) => {
         const copyBtn = e.target.closest("button[data-copy-hint]");
         if (!copyBtn) return;
         await navigator.clipboard?.writeText(copyBtn.dataset.copyHint || "");
-        showToast("已复制到剪贴板");
+        const prev = copyBtn.textContent;
+        copyBtn.textContent = "✓ 已复制";
+        setTimeout(() => { copyBtn.textContent = prev; }, 1400);
+      });
+
+      el.modalCancelBtn.addEventListener("click", () => closeConfirmModal(false));
+      el.modalConfirmBtn.addEventListener("click", () => closeConfirmModal(true));
+      el.confirmModal.addEventListener("click", (e) => {
+        if (e.target === el.confirmModal) closeConfirmModal(false);
       });
 
       el.refreshBotsBtn.addEventListener("click", () => loadBots());
       el.refreshChatBtn.addEventListener("click", () => loadSession());
-      el.checkWaitBtn.addEventListener("click", () => { clearTimeout(waitTimer); pollWaitOnce(); });
       el.backBtn.addEventListener("click", () => {
         state.view = "list";
         el.botsWorkspace.dataset.view = "list";
       });
+
       el.copyIdBtn.addEventListener("click", async () => {
         const bot = currentBot();
         if (!bot) return;
         await navigator.clipboard?.writeText(bot.id);
         showToast("已复制 Bot ID");
       });
+
       el.searchInput.addEventListener("input", () => {
         state.query = el.searchInput.value;
+        el.searchClearBtn.hidden = !state.query;
         renderBotList();
       });
 
-      document.querySelector(".filter-tabs").addEventListener("click", (e) => {
+      el.searchClearBtn.addEventListener("click", () => {
+        state.query = "";
+        el.searchInput.value = "";
+        el.searchClearBtn.hidden = true;
+        renderBotList();
+        el.searchInput.focus();
+      });
+
+      el.searchInput.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && el.searchInput.value) {
+          e.preventDefault();
+          el.searchClearBtn.click();
+          return;
+        }
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+          const list = filteredBots();
+          if (!list.length) return;
+          e.preventDefault();
+          const idx = list.findIndex((b) => b.id === state.selectedBotId);
+          const next = e.key === "ArrowDown"
+            ? list[Math.min(list.length - 1, Math.max(0, idx + 1))]
+            : list[Math.max(0, idx <= 0 ? 0 : idx - 1)];
+          if (next) selectBot(next.id);
+        }
+      });
+
+      document.getElementById("filterTabs").addEventListener("click", (e) => {
         const btn = e.target.closest(".filter-tab");
         if (!btn) return;
         state.filter = btn.dataset.filter || "all";
         for (const item of document.querySelectorAll(".filter-tab")) {
-          item.classList.toggle("active", item === btn);
+          const active = item === btn;
+          item.classList.toggle("active", active);
+          item.setAttribute("aria-selected", active ? "true" : "false");
         }
         renderBotList();
       });
@@ -1758,7 +3354,34 @@
         selectBot(btn.dataset.botId);
       });
 
+      el.botList.addEventListener("keydown", (e) => {
+        if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+        const list = filteredBots();
+        if (!list.length) return;
+        e.preventDefault();
+        const idx = list.findIndex((b) => b.id === state.selectedBotId);
+        const nextIdx = e.key === "ArrowDown"
+          ? Math.min(list.length - 1, Math.max(0, idx + 1))
+          : Math.max(0, idx <= 0 ? 0 : idx - 1);
+        const target = list[nextIdx];
+        if (target) {
+          selectBot(target.id);
+          el.botList.querySelector(`[data-bot-id="${CSS.escape(target.id)}"]`)?.focus();
+        }
+      });
+
+      el.messagesList.addEventListener("scroll", () => {
+        if (isNearBottom(el.messagesList)) el.jumpBottomBtn.hidden = true;
+      });
+      el.jumpBottomBtn.addEventListener("click", () => scrollMessagesToBottom(true));
+
       el.messagesList.addEventListener("click", async (e) => {
+        const checkBtn = e.target.closest("[data-check-wait]");
+        if (checkBtn) {
+          clearTimeout(waitTimer);
+          pollWaitOnce();
+          return;
+        }
         const link = e.target.closest("a[data-ext-link]");
         if (link) {
           e.preventDefault();
@@ -1770,14 +3393,18 @@
           const codeEl = copyCode.closest(".code-block")?.querySelector("pre code");
           if (codeEl) {
             await navigator.clipboard?.writeText(codeEl.textContent || "");
-            showToast("已复制代码");
+            const prev = copyCode.textContent;
+            copyCode.textContent = "✓ 已复制";
+            setTimeout(() => { copyCode.textContent = prev; }, 1400);
           }
           return;
         }
         const copyMsg = e.target.closest("[data-copy-msg]");
         if (copyMsg) {
           await navigator.clipboard?.writeText(copyMsg.dataset.copyMsg || "");
-          showToast("已复制回复");
+          const prev = copyMsg.textContent;
+          copyMsg.textContent = "✓ 已复制";
+          setTimeout(() => { copyMsg.textContent = prev; }, 1400);
           return;
         }
         const quoteMsg = e.target.closest("[data-quote-msg]");
@@ -1801,23 +3428,57 @@
         for (const pill of document.querySelectorAll(".mode-pill")) {
           pill.classList.toggle("active", pill === btn);
         }
-        el.composerInput.placeholder = state.sendMode === "computer"
+        const isComp = state.sendMode === "computer";
+        el.composerCard.classList.toggle("computer-mode", isComp);
+        el.computerTip.hidden = !isComp;
+        el.composerInput.placeholder = isComp
           ? "输入要 Bot 在它自己的云端电脑上执行的任务…"
           : "向 Grok Bot 发一句话…";
       });
 
+      el.composerInput.addEventListener("input", () => {
+        autoResizeComposer();
+        updateComposerState();
+      });
+
       el.sendBtn.addEventListener("click", sendCurrentMessage);
       el.composerInput.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+        if ((e.key === "Enter" && !e.shiftKey && !e.isComposing) || (e.key === "Enter" && (e.ctrlKey || e.metaKey))) {
           e.preventDefault();
           sendCurrentMessage();
         }
+      });
+
+      // 记忆分段选择器 & 自动增高
+      el.memScopeSeg.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-scope]");
+        if (!btn) return;
+        state.memScope = btn.dataset.scope;
+        for (const b of el.memScopeSeg.querySelectorAll("[data-scope]")) {
+          b.classList.toggle("active", b === btn);
+        }
+      });
+
+      el.memTierSeg.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-tier]");
+        if (!btn) return;
+        state.memTier = btn.dataset.tier;
+        for (const b of el.memTierSeg.querySelectorAll("[data-tier]")) {
+          b.classList.toggle("active", b === btn);
+        }
+      });
+
+      el.memWriteText.addEventListener("input", () => {
+        el.memWriteText.style.height = "auto";
+        el.memWriteText.style.height = `${Math.min(el.memWriteText.scrollHeight, 160)}px`;
       });
 
       el.memLoadBtn.addEventListener("click", async () => {
         const bot = currentBot();
         if (!bot) return;
         el.memLoadBtn.disabled = true;
+        const origText = el.memLoadBtn.textContent;
+        el.memLoadBtn.textContent = "导出中…";
         try {
           const res = await callTool("grok_bot_memory_list", { bot: bot.id });
           if (res.waitId) {
@@ -1835,6 +3496,7 @@
           showError(err.message || String(err));
         } finally {
           el.memLoadBtn.disabled = false;
+          el.memLoadBtn.textContent = origText;
         }
       });
 
@@ -1868,10 +3530,11 @@
           const res = await callTool("grok_bot_memory_write", {
             bot: bot.id,
             text,
-            scope: el.memScopeSelect.value,
-            tier: el.memTierSelect.value,
+            scope: state.memScope,
+            tier: state.memTier,
           });
           el.memWriteText.value = "";
+          el.memWriteText.style.height = "auto";
           if (res.waitId) {
             await waitForExtraJob(res.waitId, () => {
               showToast("记忆已写入");
@@ -1885,12 +3548,27 @@
         }
       });
 
+      // 二次确认忘掉记忆
       el.memoryList.addEventListener("click", async (e) => {
         const btn = e.target.closest("[data-forget-text]");
         if (!btn) return;
+        if (btn.dataset.armed !== "1") {
+          btn.dataset.armed = "1";
+          btn.classList.add("danger");
+          btn.textContent = "确认忘掉？";
+          setTimeout(() => {
+            if (btn.isConnected && btn.dataset.armed === "1") {
+              btn.dataset.armed = "";
+              btn.classList.remove("danger");
+              btn.textContent = "忘掉";
+            }
+          }, 3000);
+          return;
+        }
         const bot = currentBot();
         if (!bot) return;
         btn.disabled = true;
+        btn.textContent = "处理中…";
         try {
           const res = await callTool("grok_bot_memory_forget", {
             bot: bot.id,
@@ -1905,21 +3583,48 @@
         } catch (err) {
           showError(err.message || String(err));
           btn.disabled = false;
+          btn.dataset.armed = "";
+          btn.classList.remove("danger");
+          btn.textContent = "忘掉";
+        }
+      });
+
+      // 全局快捷键
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !el.confirmModal.hidden) {
+          closeConfirmModal(false);
+          return;
+        }
+        if (e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey) {
+          const tag = document.activeElement?.tagName;
+          if (tag === "INPUT" || tag === "TEXTAREA" || document.activeElement?.isContentEditable) return;
+          if (state.workspace === "bots" && !el.searchInput.hidden) {
+            e.preventDefault();
+            el.searchInput.focus();
+          }
         }
       });
 
       // ---- 启动 ----
       (async () => {
+        injectFavicon();
+        const params = new URLSearchParams(location.search);
+        state.embed = params.get("embed") || "";
+        if (state.embed) el.shell.dataset.embed = state.embed;
+
+        initTheme();
+        setupEmbedWatcher();
+
         const injectedBase = typeof window.__GROK_BOT_HTTP_BASE__ === "string" ? window.__GROK_BOT_HTTP_BASE__ : "";
         if (injectedBase || window.parent === window) {
           state.mode = "http";
           state.httpBase = injectedBase || "/api";
-          el.transportBadge.textContent = "Web UI";
         } else {
           state.mode = "mcp";
-          el.transportBadge.textContent = "MCP App";
         }
-        const params = new URLSearchParams(location.search);
+
+        renderBotList();
+
         const preferredTab = params.get("tab") || "";
         const preferredBot = params.get("bot") || "";
         if (preferredTab === "agents") {

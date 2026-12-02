@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Connect Grok Bot",
-    "description": "Browse Grok Bot lists, enter bot sessions, send tasks, and manage cloud memory across DeepSeek Harness, Claude Code, Codex, ZCode, Cursor, and any MCP/CLI agent."
+    "title": "Grok Bot Relay",
+    "description": "Grok Bot Relay — Browse Grok Bot lists, enter bot sessions, send tasks, and manage cloud memory across DeepSeek Harness, Claude Code, Codex, ZCode, Cursor, and any MCP/CLI agent."
   }
 }

@@ -1,7 +1,7 @@
 {
   "name": "lniosy-grok-bot",
   "interface": {
-    "displayName": "接通 Grok Bot"
+    "displayName": "Grok Bot 中继"
   },
   "plugins": [
     {

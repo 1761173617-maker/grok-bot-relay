@@ -4,14 +4,14 @@
     {
       "name": "grok-bot",
       "source": "./",
-      "version": "0.3.1",
-      "description": "Connect Grok Bot in ZCode and MCP Apps hosts with interactive bot list and session UI.",
-      "displayName": "Grok Bot",
+      "version": "0.4.0",
+      "description": "Grok Bot Relay — Connect Grok Bot in ZCode and MCP Apps hosts with interactive bot list and session UI.",
+      "displayName": "Grok Bot Relay",
       "displayName_i18n": {
-        "zh-CN": "接通 Grok Bot"
+        "zh-CN": "Grok Bot 中继"
       },
       "description_i18n": {
-        "zh-CN": "在前端展示 Grok Bot 列表并进入对应会话，支持 Agent 读取列表、向 Bot 发消息与管理云端记忆。"
+        "zh-CN": "Grok Bot 中继（Grok Bot Relay）：在前端展示 Grok Bot 列表并进入对应会话，支持 Agent 读取列表、向 Bot 发消息与管理云端记忆。"
       },
       "category": "productivity"
     }

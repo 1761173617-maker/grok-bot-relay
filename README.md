@@ -1,12 +1,13 @@
 <p align="center">
-  <img src="docs/logo.png" width="168" alt="全 Agent 接通 Grok Bot">
+  <img src="docs/logo.png" width="168" alt="Grok Bot 中继（Grok Bot Relay）">
 </p>
 
-<h1 align="center">接通 Grok Bot（全 Agent 通用版）</h1>
+<h1 align="center">Grok Bot 中继（Grok Bot Relay）</h1>
 
 <p align="center">
+  <sub>原名：接通 Grok Bot / <code>dsh-tool-grok-bot</code></sub><br>
   让 <strong>DeepSeek Harness、Claude Code、Codex、ZCode、T3 Code、Cursor、OpenCode、Antigravity、Gemini CLI、Windsurf、Kiro、Claude Desktop</strong> 等所有 Agent 工具直接接入 Grok Bot。<br>
-  支持<strong>本机 Agent 接入管理面板</strong>（自动探测工具、显示支持度与接入开关）、在前端展示 Bot 列表并进入对应 Bot 会话，同时也支持 Agent 直接读取列表、查看历史、发消息与管理云端记忆。
+  内置单色极简工作台（浅色/深色自适应、Bot 列表与会话、云端记忆管理）与<strong>本机 Agent 接入管理面板</strong>（自动探测工具、分组管理、一键开关并自动备份原配置）。
 </p>
 
 <p align="center">
@@ -25,10 +26,10 @@
 
 | 宿主 / Agent | 接入方式 | 前端 Bot 列表与会话 | 支持开关 |
 |---|---|---|---|
-| **DeepSeek Harness (DSH)** | 原生插件（`install.sh` / `dsh plugin` / `grok-bot enable dsh`） | 左侧栏原生工作台（含接入管理）+ `/grok-bot/ui` + 设置页 | 一键开关 |
+| **DeepSeek Harness (DSH)** | 原生插件（`install.sh` / `dsh plugin` / `grok-bot enable dsh`） | 左侧栏「Grok Bot 中继」工作台（统一嵌入新版 UI）+ `/grok-bot/ui` + 设置页 | 一键开关 |
 | **Claude Code** | 原生插件（`.claude-plugin/`）或 `grok-bot enable claude` | Claude Desktop / VS Code 内嵌 MCP Apps；CLI 下 `grok-bot ui` / `tui` | 一键开关 |
 | **Codex** | 原生插件（`.codex-plugin/`）或 `grok-bot enable codex` | MCP Apps / Web UI / TUI | 一键开关 |
-| **ZCode** | 原生插件市场（`.zcode-plugin/plugin.json`）+ `grok-bot enable zcode` | 右侧栏原生「Grok Bot」面板（`ui://grok-bot/panel.html`，含接入管理） | 一键开关 |
+| **ZCode** | 原生插件市场（`.zcode-plugin/plugin.json`）+ `grok-bot enable zcode` | 右侧栏原生「Grok Bot 中继」面板（`ui://grok-bot/panel.html`，含接入管理） | 一键开关 |
 | **T3 Code** | 自动联动已安装的 Claude / Codex / Cursor / OpenCode / Antigravity | 内置 MCP Apps 渲染 + 右侧 Preview 面板 | 一键联动开关 |
 | **Cursor** | 原生插件（`.cursor-plugin/plugin.json`）或 `grok-bot enable cursor` | MCP 工具 + Web UI / TUI | 一键开关 |
 | **OpenCode** | `~/.config/opencode/opencode.json`（`grok-bot enable opencode`） | MCP 工具 + Web UI / TUI | 一键开关 |
@@ -57,7 +58,7 @@ node bin/grok-bot.js enable claude
 node bin/grok-bot.js disable cursor
 ```
 
-在 **DeepSeek Harness 左侧「Grok Bot」工作台**、**ZCode 右侧「Grok Bot」面板** 以及 **Web UI（`grok-bot ui`）** 顶部导航栏中，均内置了 **「Bot 会话」｜「接入管理」** 切换入口。
+在 **DeepSeek Harness 左侧「Grok Bot 中继」工作台**、**ZCode 右侧「Grok Bot 中继」面板** 以及 **Web UI（`grok-bot ui`）** 顶部导航栏中，均内置了 **「会话」｜「接入管理」** 切换入口；主界面支持浅色/深色主题切换、键盘导航、分组开关与批量操作确认。
 
 ## 统一 CLI 与会话面板入口
 
@@ -83,11 +84,11 @@ node bin/grok-bot.js ask <bot名称或id> "你好" --wait
 
 - **Claude Code 插件市场**（含 `/grok-bots`、`/grok-chat`、`/grok-ui` 命令与 `grok-bot` subagent）：
   ```bash
-  claude plugin marketplace add /path/to/dsh-tool-grok-bot
+  claude plugin marketplace add /path/to/grok-bot-relay
   claude plugin install grok-bot@lniosy-grok-bot
   ```
-- **ZCode 侧栏原生面板**：在 ZCode 中打开 **插件市场 → 添加 → 添加插件市场**，粘贴 `/path/to/dsh-tool-grok-bot`，然后在 **个人 → lniosy-grok-bot** 安装 `grok-bot`。
-- **T3 Code 右侧 Preview 常驻面板**：在 T3 Code 项目脚本里添加命令 `node "/path/to/dsh-tool-grok-bot/bin/grok-bot.js" ui --port 3845 --no-open`，`previewUrl` 设为 `http://127.0.0.1:3845/` 并开启 `autoOpenPreview`。
+- **ZCode 侧栏原生面板**：在 ZCode 中打开 **插件市场 → 添加 → 添加插件市场**，粘贴本地仓库路径，然后在 **个人 → lniosy-grok-bot** 安装 `grok-bot`。
+- **T3 Code 右侧 Preview 常驻面板**：在 T3 Code 项目脚本里添加命令 `node "/path/to/grok-bot-relay/bin/grok-bot.js" ui --port 3845 --no-open`，`previewUrl` 设为 `http://127.0.0.1:3845/` 并开启 `autoOpenPreview`。
 
 ## 工具清单（共 16 个）
 

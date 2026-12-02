@@ -1,4 +1,4 @@
-<#
+﻿<#
   把本插件装进本机 DeepSeek Harness。
   用法：右键「使用 PowerShell 运行」，或  .\install.ps1
   只装一个：$env:DSH_PROFILE = "web"   或  "default"
@@ -31,7 +31,7 @@ function Get-ProfileDirs {
     return @($dirs | ForEach-Object { $_.FullName })
 }
 
-Write-Host "`n接通 Grok Bot 一键安装" -ForegroundColor Cyan
+Write-Host "`nGrok Bot 中继 (Grok Bot Relay) 一键安装" -ForegroundColor Cyan
 Write-Step '检查环境'
 if (-not (Test-Path $dshRoot)) {
     Write-Err "未找到 DSH 目录：$dshRoot"

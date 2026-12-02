@@ -1,25 +1,25 @@
 {
   "name": "grok-bot",
-  "version": "0.3.1",
-  "description": "Ask a Grok Bot from Codex, browse bot list and enter interactive bot sessions.",
+  "version": "0.4.0",
+  "description": "Grok Bot Relay — Ask a Grok Bot from Codex, browse bot list and enter interactive bot sessions.",
   "author": {
     "name": "Lniosy",
-    "url": "https://github.com/Lniosy/dsh-tool-grok-bot"
+    "url": "https://github.com/Lniosy/grok-bot-relay"
   },
-  "homepage": "https://github.com/Lniosy/dsh-tool-grok-bot",
-  "repository": "https://github.com/Lniosy/dsh-tool-grok-bot",
+  "homepage": "https://github.com/Lniosy/grok-bot-relay",
+  "repository": "https://github.com/Lniosy/grok-bot-relay",
   "license": "MIT",
   "keywords": ["grok", "grok-bot", "bot", "memory", "mcp-apps"],
   "skills": "./skills/",
   "mcpServers": "./.codex-plugin/mcp.json",
   "interface": {
-    "displayName": "接通 Grok Bot",
+    "displayName": "Grok Bot 中继",
     "shortDescription": "展示 Grok Bot 列表、进入 Bot 会话并管理云端记忆",
-    "longDescription": "把一句话发给账号里的 Grok Bot，在会话面板浏览全部 Bot 列表、查看对话历史并发送任务。Bot 在自己的云端电脑上干活，登录从本机已经打开的 Grok Bot 读取。",
+    "longDescription": "Grok Bot 中继（Grok Bot Relay）：把一句话发给账号里的 Grok Bot，在会话面板浏览全部 Bot 列表、查看对话历史并发送任务。Bot 在自己的云端电脑上干活，登录从本机已经打开的 Grok Bot 读取。",
     "developerName": "Lniosy",
     "category": "Productivity",
     "capabilities": ["Interactive", "Read", "Write"],
-    "websiteURL": "https://github.com/Lniosy/dsh-tool-grok-bot",
+    "websiteURL": "https://github.com/Lniosy/grok-bot-relay",
     "logo": "./icon.png",
     "defaultPrompt": [
       "看看我有哪些 Grok Bot 并打开会话面板",

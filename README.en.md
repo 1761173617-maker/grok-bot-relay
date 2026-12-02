@@ -1,12 +1,13 @@
 <p align="center">
-  <img src="docs/logo.png" width="168" alt="Connect Grok Bot across all agents">
+  <img src="docs/logo.png" width="168" alt="Grok Bot Relay">
 </p>
 
-<h1 align="center">Connect Grok Bot (Universal Agent & UI)</h1>
+<h1 align="center">Grok Bot Relay</h1>
 
 <p align="center">
+  <sub>Formerly <code>dsh-tool-grok-bot</code> / Connect Grok Bot</sub><br>
   Connect <strong>DeepSeek Harness, Claude Code, Codex, ZCode, T3 Code, Cursor, OpenCode, Antigravity, Gemini CLI, Windsurf, Kiro, Claude Desktop</strong>, and any MCP or CLI agent directly to your Grok Bots.<br>
-  Includes a built-in <strong>Local Agent Integration Manager</strong> (auto-detect installed agents, view support status, toggle connections on/off with automatic backups) plus an interactive Bot List & Session workbench.
+  Features a refined monochrome workbench (light/dark themes, Bot list & sessions, cloud memory) and a built-in <strong>Local Agent Integration Manager</strong> (auto-detect installed agents, grouped status view, one-click toggle with automatic backups).
 </p>
 
 <p align="center">
@@ -25,10 +26,10 @@
 
 | Host / Agent | Integration | Frontend Bot List & Session UI | Toggle Mode |
 |---|---|---|---|
-| **DeepSeek Harness (DSH)** | Native plugin (`install.sh` / `dsh plugin` / `grok-bot enable dsh`) | Left sidebar workbench (with Agent Manager) + `/grok-bot/ui` + Settings | Auto toggle |
+| **DeepSeek Harness (DSH)** | Native plugin (`install.sh` / `dsh plugin` / `grok-bot enable dsh`) | Left sidebar "Grok Bot Relay" workbench (unified embedded UI) + `/grok-bot/ui` + Settings | Auto toggle |
 | **Claude Code** | Native plugin (`.claude-plugin/`) or `grok-bot enable claude` | Embedded MCP Apps in Desktop/VS Code; Web UI / TUI in CLI | Auto toggle |
 | **Codex** | Native plugin (`.codex-plugin/`) or `grok-bot enable codex` | MCP Apps / Web UI / TUI | Auto toggle |
-| **ZCode** | Native marketplace (`.zcode-plugin/plugin.json`) + `grok-bot enable zcode` | Native "Grok Bot" side panel (`ui://grok-bot/panel.html`, with Agent Manager) | Auto toggle |
+| **ZCode** | Native marketplace (`.zcode-plugin/plugin.json`) + `grok-bot enable zcode` | Native "Grok Bot Relay" side panel (`ui://grok-bot/panel.html`, with Agent Manager) | Auto toggle |
 | **T3 Code** | Aggregates installed providers (Claude / Codex / Cursor / OpenCode / Antigravity) | Native MCP Apps + right-pane Preview workbench | Auto toggle |
 | **Cursor** | Native plugin (`.cursor-plugin/plugin.json`) or `grok-bot enable cursor` | MCP tools + Web UI / TUI | Auto toggle |
 | **OpenCode** | `~/.config/opencode/opencode.json` (`grok-bot enable opencode`) | MCP tools + Web UI / TUI | Auto toggle |
@@ -57,7 +58,7 @@ node bin/grok-bot.js enable claude
 node bin/grok-bot.js disable cursor
 ```
 
-Inside **DeepSeek Harness**, **ZCode**, and the **Web UI (`grok-bot ui`)**, the top navigation bar switches between **Bot Sessions** and **Agent Manager**.
+Inside **DeepSeek Harness**, **ZCode**, and the **Web UI (`grok-bot ui`)**, the top navigation bar switches between **Sessions** and **Agent Manager**, with system/light/dark theme switching, keyboard navigation, grouped agent status, and confirmation dialogs for batch operations.
 
 ## Quick Start (CLI & Session UI)
 

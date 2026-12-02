@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "接通 Grok Bot",
-    "description": "在 DeepSeek Harness、Claude Code、Codex、ZCode、Cursor 等所有 Agent 里展示 Grok Bot 列表、进入对应 Bot 会话并管理云端记忆。"
+    "title": "Grok Bot 中继",
+    "description": "Grok Bot 中继（Grok Bot Relay）：在 DeepSeek Harness、Claude Code、Codex、ZCode、Cursor 等所有 Agent 里展示 Grok Bot 列表、进入对应 Bot 会话并管理云端记忆。"
   }
 }

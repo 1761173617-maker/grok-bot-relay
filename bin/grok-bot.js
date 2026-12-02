@@ -48,7 +48,7 @@ function parseArgs(argv) {
 }
 
 function printHelp() {
-  console.log(`grok-bot v${PKG.version} — 全 Agent 通用 Grok Bot 接入与管理面板
+  console.log(`grok-bot v${PKG.version} — Grok Bot 中继 (Grok Bot Relay)：全 Agent 通用接入与管理面板
 
 用法:
   grok-bot mcp [--http] [--port <port>]       启动 MCP Server（默认 stdio，--http 启动 Streamable HTTP）
@@ -123,7 +123,7 @@ async function main() {
     if (flags.http) {
       const port = Number(flags.port) || 0
       const handle = await startWebServer({ port, host: '127.0.0.1', strictPort: Boolean(port) })
-      console.log(`Grok Bot HTTP MCP & Web UI 已启动：${handle.url}/mcp （网页面板：${handle.url}/）`)
+      console.log(`Grok Bot 中继 HTTP MCP & Web UI 已启动：${handle.url}/mcp （网页面板：${handle.url}/）`)
       const stop = async () => { await handle.close(); process.exit(0) }
       process.once('SIGINT', stop)
       process.once('SIGTERM', stop)
@@ -140,7 +140,7 @@ async function main() {
       ? '/?tab=agents'
       : (positional[1] ? `/?bot=${encodeURIComponent(positional[1])}` : '/')
     const url = `${handle.url}${query}`
-    console.log(`${cmd === 'manage' ? 'Grok Bot Agent 接入管理面板' : 'Grok Bot Web 会话面板'}已启动：${url}`)
+    console.log(`${cmd === 'manage' ? 'Grok Bot 中继 · Agent 接入管理面板' : 'Grok Bot 中继 · Web 会话面板'}已启动：${url}`)
     if (!flags['no-open']) openInBrowser(url)
     const stop = async () => { await handle.close(); process.exit(0) }
     process.once('SIGINT', stop)
