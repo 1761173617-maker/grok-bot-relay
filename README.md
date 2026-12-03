@@ -22,6 +22,23 @@
   <a href="https://x.com/Lniosytest">作者 X</a>
 </p>
 
+<p align="center">
+  <img src="docs/preview-chat.png" width="100%" alt="Grok Bot 中继会话工作台（官方角色头像、团队拼图与图片文件收发）">
+</p>
+
+<table align="center">
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/preview-agents.png" width="100%" alt="本机 Agent 接入管理面板"><br>
+      <sub><b>本机 Agent 接入管理面板</b>（自动探测、分组管理、一键开关与配置备份）</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/preview-dark.png" width="100%" alt="深色模式会话工作台"><br>
+      <sub><b>深色主题自适应</b>（官方角色暗色渐变头像与极简高对比排版）</sub>
+    </td>
+  </tr>
+</table>
+
 ## 支持矩阵（14 类 Agent 工具）
 
 | 宿主 / Agent | 接入方式 | 前端 Bot 列表与会话 | 支持开关 |

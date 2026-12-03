@@ -22,6 +22,23 @@
   <a href="https://x.com/Lniosytest">Author on X</a>
 </p>
 
+<p align="center">
+  <img src="docs/preview-chat.png" width="100%" alt="Grok Bot Relay Session Workbench (official SVG avatars, team collage, image & file attachments)">
+</p>
+
+<table align="center">
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/preview-agents.png" width="100%" alt="Local Agent Integration Manager"><br>
+      <sub><b>Local Agent Integration Manager</b> (auto-detection, grouped switches & config backups)</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/preview-dark.png" width="100%" alt="Dark Mode Session Workbench"><br>
+      <sub><b>Adaptive Dark Theme</b> (dark-mode gradient avatars & high-contrast monochrome layout)</sub>
+    </td>
+  </tr>
+</table>
+
 ## Supported Agents (14)
 
 | Host / Agent | Integration | Frontend Bot List & Session UI | Toggle Mode |
