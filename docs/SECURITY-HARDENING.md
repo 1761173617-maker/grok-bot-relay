@@ -35,9 +35,9 @@ Fork repository: https://github.com/1761173617-maker/grok-bot-relay
 
 ## 5. Current Status
 
-- [ ] Baseline release archived.
-- [ ] Main branch protection configured.
-- [ ] security-hardening branch created.
+- [x] Baseline release archived.
+- [x] Main branch protection configured.
+- [x] security-hardening branch created.
 - [ ] Security hardening implementation started.
 
 Note: Status items must be verified before being marked complete.
